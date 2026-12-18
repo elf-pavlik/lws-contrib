@@ -1,0 +1,14 @@
+node_modules/
+site/node_modules/
+site/dist/
+site/.astro/
+site/.lokf-export/
+.wrangler/
+
+# Generated from the LOKF bundle by site/scripts/sync-lokf.mjs
+site/src/content/docs/
+site/public/rdf/
+
+__pycache__/
+*.pyc
+.venv/
