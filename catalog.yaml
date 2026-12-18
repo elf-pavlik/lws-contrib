@@ -1,0 +1,170 @@
+base_iri: https://w3id.org/lws/
+title: LWS Implementations
+description: Software implementations of the Linked Web Storage protocol.
+
+records:
+  - id: https://w3id.org/lws/249aff02-ff13-4520-82c9-873e3de60631
+    type: CatalogRecord
+    title: lws-server
+    listingDate: 2026-12-18
+    primaryTopic: https://w3id.org/lws/3a13401c-63a8-4009-8874-854380f3c494
+
+  - id: https://w3id.org/lws/95106b43-6edf-4b0d-9cb1-a777d657f6d8
+    type: CatalogRecord
+    title: lws-authn
+    listingDate: 2026-12-18
+    primaryTopic: https://w3id.org/lws/876b15c6-7cf8-4c36-893c-b78ba872ab83
+
+  - id: https://w3id.org/lws/ecd728b2-d670-41b1-babc-6e79bae2e332
+    type: CatalogRecord
+    title: Halcyon
+    listingDate: 2026-12-18
+    primaryTopic: https://w3id.org/lws/e65d96d9-ddd3-4547-bafd-cb60fe454f84
+
+  - id: https://w3id.org/lws/4984a743-d08a-4abf-8cf2-e64a0c90ad7f
+    type: CatalogRecord
+    title: sparq
+    listingDate: 2026-12-18
+    primaryTopic: https://w3id.org/lws/7df971cf-2196-41a4-9976-d8353aa779e8
+
+  - id: https://w3id.org/lws/18a836d1-b667-4306-bf59-3f198e31d853
+    type: CatalogRecord
+    title: Community Solid Server
+    listingDate: 2026-12-18
+    primaryTopic: https://w3id.org/lws/c666abf5-e462-4ede-81b4-92345589fa52
+
+  - id: https://w3id.org/lws/d0b401ad-5538-4c6b-a07c-91f5879acaa4
+    type: CatalogRecord
+    title: sai-js
+    listingDate: 2026-12-18
+    primaryTopic: https://w3id.org/lws/0fe10493-9807-44f5-9fec-e58db01b006e
+
+  - id: https://w3id.org/lws/a94aa444-5388-47a5-9332-042ad61e8cb8
+    type: CatalogRecord
+    title: lws-client
+    listingDate: 2026-12-18
+    primaryTopic: https://w3id.org/lws/73c28e3d-e4be-4f23-9853-10f88d034600
+
+  - id: https://w3id.org/lws/be0aa2cf-41a8-4241-9e9d-0a24892ebcc9
+    type: CatalogRecord
+    title: Hypersona
+    listingDate: 2026-12-18
+    primaryTopic: https://w3id.org/lws/bafc52a3-0813-4083-a78e-c69c3b46a63c
+
+implementations:
+  - id: https://w3id.org/lws/3a13401c-63a8-4009-8874-854380f3c494
+    type: Implementation
+    title: lws-server
+    repository: https://github.com/ebremer/lws-server
+    language: [Java]
+    contact: https://w3id.org/lws/a7fa5d3b-4185-4d78-8a8c-46c5fd87f06b
+    license: Apache License 2.0
+    client: not_applicable
+    server: applicable
+
+  - id: https://w3id.org/lws/876b15c6-7cf8-4c36-893c-b78ba872ab83
+    type: Implementation
+    title: lws-authn
+    repository: https://github.com/ebremer/lws-authn
+    language: [Java]
+    contact: https://w3id.org/lws/a7fa5d3b-4185-4d78-8a8c-46c5fd87f06b
+    license: Apache License 2.0
+    client: not_applicable
+    server: applicable
+
+  - id: https://w3id.org/lws/e65d96d9-ddd3-4547-bafd-cb60fe454f84
+    type: Implementation
+    title: Halcyon
+    repository: https://github.com/halcyon-project/Halcyon
+    language: [Java, JavaScript]
+    contact: https://w3id.org/lws/a7fa5d3b-4185-4d78-8a8c-46c5fd87f06b
+    license: Apache License 2.0
+    client: not_applicable
+    server: applicable
+
+  - id: https://w3id.org/lws/7df971cf-2196-41a4-9976-d8353aa779e8
+    type: Implementation
+    title: sparq
+    repository: https://sparq.jeswr.org/
+    language: [Rust, Python, TypeScript]
+    contact: https://w3id.org/lws/6ddabc50-ecd5-4d0b-b01d-f1fa8b364c1a
+    license: MIT
+    client: not_applicable
+    server: applicable
+
+  - id: https://w3id.org/lws/c666abf5-e462-4ede-81b4-92345589fa52
+    type: Implementation
+    title: Community Solid Server
+    repository: https://communitysolidserver.github.io/CommunitySolidServer/
+    language: [TypeScript]
+    contact: https://w3id.org/lws/6ddabc50-ecd5-4d0b-b01d-f1fa8b364c1a
+    license: MIT
+    client: not_applicable
+    server: applicable
+
+  - id: https://w3id.org/lws/0fe10493-9807-44f5-9fec-e58db01b006e
+    type: Implementation
+    title: sai-js
+    description: sai-js server is implemented as custom components for Community Solid Server.
+    repository: https://sai.js.org
+    language: [TypeScript]
+    contact: https://w3id.org/lws/65665de1-d321-498e-9d0c-717095835e47
+    license: MIT
+    client: applicable
+    server: partial
+
+  - id: https://w3id.org/lws/73c28e3d-e4be-4f23-9853-10f88d034600
+    type: Implementation
+    title: lws-client
+    repository: https://github.com/ebremer/lws-client
+    language: [Java, JavaScript/TypeScript, C++, Rust, Go, Python]
+    contact: https://w3id.org/lws/a7fa5d3b-4185-4d78-8a8c-46c5fd87f06b
+    license: MIT
+    client: applicable
+    server: not_applicable
+
+  - id: https://w3id.org/lws/bafc52a3-0813-4083-a78e-c69c3b46a63c
+    type: Implementation
+    title: Hypersona
+    repository: https://hypersona.org
+    language: [Java]
+    contact: https://w3id.org/lws/f857d3e3-1d9b-43ac-af0d-1a50a4026e73
+    license: Proprietary
+    client: not_applicable
+    server: applicable
+
+persons:
+  - id: https://w3id.org/lws/a7fa5d3b-4185-4d78-8a8c-46c5fd87f06b
+    type: Person
+    name: Erich Bremer
+    profiles:
+      - id: https://github.com/ebremer
+        type: Profile
+        title: GitHub
+
+  - id: https://w3id.org/lws/6ddabc50-ecd5-4d0b-b01d-f1fa8b364c1a
+    type: Person
+    name: Jesse Wright
+    profiles:
+      - id: https://github.com/jeswr
+        type: Profile
+        title: GitHub
+      - id: https://jeswr.org/#me
+        type: Profile
+        title: Website
+
+  - id: https://w3id.org/lws/65665de1-d321-498e-9d0c-717095835e47
+    type: Person
+    name: elf Pavlik
+    profiles:
+      - id: https://github.com/elf-pavlik
+        type: Profile
+        title: GitHub
+
+  - id: https://w3id.org/lws/f857d3e3-1d9b-43ac-af0d-1a50a4026e73
+    type: Person
+    name: Laurens Debackere
+    profiles:
+      - id: https://github.com/laurensdeb
+        type: Profile
+        title: GitHub

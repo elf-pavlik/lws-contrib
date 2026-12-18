@@ -18,8 +18,7 @@ export default defineConfig({
     }),
     starlight({
       title: 'LWS',
-      description:
-        'Software implementations of the Linked Web Storage protocol, from the LWS Implementations list.',
+      description: 'Software implementations of the Linked Web Storage protocol.',
       social: [
         {
           icon: 'github',
@@ -27,12 +26,7 @@ export default defineConfig({
           href: 'https://github.com/lws-contrib',
         },
       ],
-      sidebar: [
-        {
-          label: 'Catalog records',
-          items: [{ autogenerate: { directory: '' } }],
-        },
-      ],
+      sidebar: [],
     }),
   ],
 });

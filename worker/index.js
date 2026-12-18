@@ -2,7 +2,7 @@
 //
 // HTML comes from the Astro build, bound as the ASSETS static-assets binding
 // (see wrangler.toml, which sets run_worker_first = true so every request
-// reaches this script). Flat routes use one UUID segment:
+// reaches this script). HTML and RDF are negotiated for / and each /<uuid>:
 //   /                          -> /rdf/graph.{jsonld,ttl}
 //   /<uuid>                    -> /rdf/<uuid>.{jsonld,ttl}
 // Canonical URLs are https://w3id.org/lws/<uuid>, 303-redirected here by w3id.

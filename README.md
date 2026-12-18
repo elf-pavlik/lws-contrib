@@ -1,83 +1,110 @@
 # LWS Implementations
 
-A minimal Linked Web Storage implementations site:
+A minimal Linked Web Storage implementations catalog:
 
-- **Data source:** a [LOKF](https://lokf.nolan-nichols.com/) bundle in
-  `knowledge/`, with DCAT `CatalogRecord` entries whose `primaryTopic` is a
-  specification or an implementation.
+- **Data:** a single [`catalog.yaml`](./catalog.yaml) file with DCAT
+  `CatalogRecord` entries, implementations, and people.
+- **RDF:** parsed to JSON and combined with
+  [`catalog.context.jsonld`](./catalog.context.jsonld); served as JSON-LD and
+  Turtle through content negotiation.
 - **HTML:** [Astro](https://astro.build/) + [Starlight](https://starlight.astro.build/),
-  built from the bundle before `astro build` (locally and in Workers Builds).
-- **RDF:** JSON-LD and Turtle generated from the same bundle with the
-  [`lokf`](https://lokf.nolan-nichols.com/) CLI.
+  generated from the same catalog data.
 - **Hosting:** Cloudflare Workers with static assets (`worker/index.js`,
-  deployed at `https://w3id.lws-contrib.workers.dev/`) that negotiates
-  representations from the `Accept` header.
+  deployed at `https://w3id.lws-contrib.workers.dev/`).
 - **Canonical URLs:** `https://w3id.org/lws/<uuid>` (303 redirecting to the
   Worker's flat `/<uuid>` routes).
 
 ## Layout
 
 ```
-knowledge/                 LOKF bundle (source of truth)
-  index.md                 bundle metadata: base_iri, context, title
-  <uuid>.md                one CatalogRecord concept per entry (flat)
-schema/
-  lws-contrib.yaml         domain vocabulary (Implementation + fields)
-  lokf.yaml                pinned LOKF core schema (0.12.0) plus Person `profiles` slot
+catalog.yaml               all catalog data (records, implementations, persons)
+catalog.context.jsonld     custom JSON-LD context
 site/                      Astro Starlight site
-  scripts/sync-lokf.mjs    validates bundle, exports RDF, generates pages
+  scripts/sync.mjs         parses YAML, builds RDF, generates the / page
   scripts/build.sh         Cloudflare Workers Builds build command
-  public/rdf/              generated RDF artifacts (gitignored)
+  public/rdf/              generated JSON-LD and Turtle (gitignored)
   src/content/docs/        generated Starlight pages (gitignored)
 worker/index.js            Cloudflare Worker for content negotiation
 .node-version              Node version for Workers Builds (24)
 wrangler.toml              Worker, assets binding and content-negotiation config
 ```
 
-`site/scripts/sync-lokf.mjs` passes `schema/lws-contrib.yaml` explicitly to
-the `lokf` CLI. There is deliberately no root `pyproject.toml`: Cloudflare
-Workers Builds detects it and tries `pip install .` before running the build
-command.
-
 ## Local build
 
-Requirements: Node >= 22.23.4, and either an installed `lokf` executable or
-[`uv`](https://docs.astral.sh/uv/) on `PATH` (the build runs `uvx --from
-'lokf[build]==0.12.0' lokf ...` by default).
+Requirements: Node >= 22.23.4.
 
 ```sh
 cd site
 npm ci
-npm run build      # prebuild runs scripts/sync-lokf.mjs, then astro build
+npm run build      # prebuild runs scripts/sync.mjs, then astro build
 npm run preview    # static preview; the Worker only runs on Cloudflare
 ```
 
-To use an already-installed `lokf` executable instead of `uvx`:
+`scripts/sync.mjs` parses `catalog.yaml` with `yaml`, expands it with the
+custom context using `jsonld`, writes Turtle with `n3`, and generates the
+Starlight page at `/` listing implementations from the same data.
 
-```sh
-LOKF_EXECUTABLE=/path/to/lokf npm run build
+## Catalog model
+
+`catalog.yaml` has three top-level lists: `records`, `implementations`, and
+`persons`. All entities use `https://w3id.org/lws/<uuid>` identifiers.
+
+```yaml
+records:
+  - id: https://w3id.org/lws/249aff02-ff13-4520-82c9-873e3de60631
+    type: CatalogRecord
+    title: lws-server
+    listingDate: 2026-12-18
+    primaryTopic: https://w3id.org/lws/3a13401c-63a8-4009-8874-854380f3c494
+
+implementations:
+  - id: https://w3id.org/lws/3a13401c-63a8-4009-8874-854380f3c494
+    type: Implementation
+    title: lws-server
+    repository: https://github.com/ebremer/lws-server
+    language: [Java]
+    contact: https://w3id.org/lws/a7fa5d3b-4185-4d78-8a8c-46c5fd87f06b
+    license: Apache License 2.0
+    client: not_applicable
+    server: applicable
+
+persons:
+  - id: https://w3id.org/lws/a7fa5d3b-4185-4d78-8a8c-46c5fd87f06b
+    type: Person
+    name: Erich Bremer
+    profiles:
+      - id: https://github.com/ebremer
+        type: Profile
+        title: GitHub
 ```
 
-Useful direct commands from the repository root:
+The custom context maps:
 
-```sh
-uvx --from 'lokf[build]==0.12.0' lokf validate knowledge --schema schema/lws-contrib.yaml --check-refs --check-ids
-uvx --from 'lokf[build]==0.12.0' lokf convert knowledge --schema schema/lws-contrib.yaml --format ttl
-uvx --from 'lokf[build]==0.12.0' lokf export knowledge --schema schema/lws-contrib.yaml --out-dir /tmp/lws-export
-```
+- `CatalogRecord` → `dcat:CatalogRecord`, `primaryTopic` → `foaf:primaryTopic`
+- `listingDate` → `dcterms:issued` (typed `xsd:date`)
+- `Implementation` → `schema:SoftwareSourceCode`, `repository` →
+  `schema:codeRepository`, `language` → `schema:programmingLanguage`
+- `contact` → `schema:maintainer`, `client`/`server` → `lws:client`/`lws:server`
+- `Person` → `schema:Person`, `Profile` → `as:Profile`
+- `profiles` uses JSON-LD `@reverse` on `as:describes`, so each profile is
+  emitted as `<profile> as:describes <person>`
+
+`catalog.context.jsonld` is also copied to `/catalog.context.jsonld` in the
+built site. Generated JSON-LD documents embed the context inline.
 
 ## Representations and content negotiation
 
 `worker/index.js` runs as a Cloudflare Worker with the built Astro files
 bound as `ASSETS`. `wrangler.toml` sets `run_worker_first = true` so every
-request enters the Worker. On HTML page URLs it looks at `Accept` and serves
-the matching representation; otherwise it fetches the static Astro HTML from
-`ASSETS`. Routes are flat UUID segments.
+request enters the Worker. Routes are flat UUID segments.
 
 | Resource | HTML | `Accept: application/ld+json` | `Accept: text/turtle` |
 |---|---|---|---|
-| `/` | generated Starlight page | `/rdf/graph.jsonld` | `/rdf/graph.ttl` |
-| `/<uuid>` | generated Starlight page | `/rdf/<uuid>.jsonld` | `/rdf/<uuid>.ttl` |
+| `/` | implementations list (no people) | `/rdf/graph.jsonld` | `/rdf/graph.ttl` |
+| `/<uuid>` | page for record/implementation/person | `/rdf/<uuid>.jsonld` | `/rdf/<uuid>.ttl` |
+
+`/<uuid>` covers catalog records, implementations and persons; each has an
+HTML page and its own RDF document.
 
 All responses on those URLs carry `Vary: Accept` and `Link` headers with the
 alternate representations and the canonical `https://w3id.org/lws/...` URL.
@@ -85,7 +112,7 @@ Requests with an unsupported explicit `Accept` type (for example
 `application/rdf+xml`) receive `406 Not Acceptable`. Generated RDF is also
 directly fetchable under `/rdf/`.
 
-Example (see `knowledge/` for the current UUIDs):
+Example:
 
 ```sh
 curl -i -H 'Accept: text/turtle' \
@@ -105,13 +132,13 @@ RewriteRule ^(.*)$ https://w3id.lws-contrib.workers.dev/$1 [R=303,L,NE]
 ```
 
 Thus `https://w3id.org/lws/<uuid>` 303-redirects to
-`https://w3id.lws-contrib.workers.dev/<uuid>` (HTML or RDF depending on
-`Accept`).
+`https://w3id.lws-contrib.workers.dev/<uuid>`, which serves HTML or RDF
+depending on the `Accept` header.
 
 ## Connect the repository to Cloudflare Workers Builds
 
-No GitHub Actions workflow is needed. When connecting the repository to a
-Worker in the Cloudflare dashboard, configure:
+When connecting the repository to a Worker in the Cloudflare dashboard,
+configure:
 
 - **Build command:** `bash site/scripts/build.sh`
 - **Deploy command:** `npx wrangler deploy`
@@ -119,82 +146,23 @@ Worker in the Cloudflare dashboard, configure:
 
 The Worker is named `w3id` in `wrangler.toml` (giving
 `https://w3id.lws-contrib.workers.dev/`). The build command enters `site/`,
-runs `npm ci`, and then `npm run build`. Workers Builds includes Node 24 and
-`uv`/`uvx` in its build image, so the sync script uses
-`uvx --from 'lokf[build]==0.12.0' lokf ...` without extra setup.
-`wrangler.toml` points `main` at `worker/index.js` and binds the built
-`site/dist` directory as `ASSETS` with `run_worker_first = true` and
-`html_handling = "drop-trailing-slash"`. Cloudflare then builds on every
-push to the production branch (and runs the preview command on other
-branches).
+runs `npm ci`, and then `npm run build`. `wrangler.toml` points `main` at
+`worker/index.js` and binds the built `site/dist` directory as `ASSETS` with
+`run_worker_first = true` and `html_handling = "drop-trailing-slash"`.
+Cloudflare builds on every push to the production branch.
 
 If you change the canonical namespace, update:
 
-- `base_iri` in `knowledge/index.md`, `site` in `site/astro.config.mjs`, and
-  the canonical/redirect URLs in `site/scripts/sync-lokf.mjs`, `worker/index.js`
-  and `schema/lws-contrib.yaml`
+- `base_iri` and record/implementation/person IDs in `catalog.yaml`
+- `site` in `site/astro.config.mjs`
+- `site/scripts/sync.mjs` and `worker/index.js` canonical URLs
 - `name` in `wrangler.toml` if the Worker name changes
 
-## Catalog record model
+## Updating the catalog
 
-Each file under `knowledge/` is a `CatalogRecord` concept. The record carries
-the catalog metadata (`title`, `description`, `listingDate`, `source`) and an
-inline `primaryTopic` describing the thing being catalogued.
-
-```yaml
----
-type: CatalogRecord
-id: https://w3id.org/lws/249aff02-ff13-4520-82c9-873e3de60631
-title: lws-server
-primaryTopic:
-  id: https://w3id.org/lws/3a13401c-63a8-4009-8874-854380f3c494
-  type: Implementation
-  title: lws-server
-  repository: https://github.com/ebremer/lws-server
-  language: [Java]
-  contact:
-    - type: Person
-      id: https://w3id.org/lws/a7fa5d3b-4185-4d78-8a8c-46c5fd87f06b
-      name: "@ebremer"
-      profiles:
-        - id: https://github.com/ebremer
-          type: Profile
-          title: GitHub
-  license: Apache License 2.0
-  client: not_applicable
-  server: applicable
-listingDate: 2026-12-18
-source:
-  - https://github.com/w3c/lws-protocol/blob/main/Implementations.md
----
-```
-
-All three entity kinds have `https://w3id.org/lws/<uuid>` IDs: the
-`CatalogRecord`, its `primaryTopic` (`Implementation` or `Specification`), and
-`Person` contacts. An `Implementation` keeps its source URL in `repository`;
-a `Person` links GitHub/ORCID/etc. `Profile` objects via `profiles`.
-
-`primaryTopic.type` can be `Implementation` (maps to
-`schema:SoftwareSourceCode`) or `Specification` (maps to `dcterms:Standard`,
-with an optional `publisher` Agent). RDF projection uses DCAT/FOAF/AS terms:
-
-- `CatalogRecord` → `dcat:CatalogRecord`
-- `primaryTopic` → `foaf:primaryTopic`
-- `listingDate` → `dcterms:issued`
-- `repository` → `schema:codeRepository`
-- `profiles` → `as:Profile` (each value typed `as:Profile`)
-
-The record IRI comes from `base_iri` plus its file path; explicit `id`s on
-records, implementations and people use the same `https://w3id.org/lws/`
-namespace. `schema/lokf.yaml` carries one local extension: the `profiles`
-slot on `Person` (declared in `schema/lws-contrib.yaml`).
-
-## Updating the list
-
-Edit or add a `CatalogRecord` concept as `knowledge/<uuid>.md`, then rebuild.
-Values for `client` and `server` are `applicable` (●), `partial` (◐), or
-`not_applicable` (○). The page route is `/<uuid>` and the canonical URL is
-`https://w3id.org/lws/<uuid>`.
-
-Currently the software table from `Implementations.md` is modelled as
-`CatalogRecord` → `Implementation`; the feature matrix is not included yet.
+Edit `catalog.yaml` and rebuild. `records` reference implementations via
+`primaryTopic`; implementations reference people via `contact`;
+`client`/`server` values are `applicable` (●), `partial` (◐), or
+`not_applicable` (○). The HTML page at `/` lists implementations (not people);
+every catalog record, implementation and person also has its own HTML page
+and RDF at `/<uuid>`, `/rdf/<uuid>.jsonld` and `/rdf/<uuid>.ttl`.

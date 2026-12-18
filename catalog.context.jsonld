@@ -1,0 +1,46 @@
+{
+  "@context": {
+    "as": "https://www.w3.org/ns/activitystreams#",
+    "dcat": "http://www.w3.org/ns/dcat#",
+    "dcterms": "http://purl.org/dc/terms/",
+    "foaf": "http://xmlns.com/foaf/0.1/",
+    "schema": "http://schema.org/",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "lws": "https://w3id.org/lws/vocab/",
+    "id": "@id",
+    "type": "@type",
+    "title": "schema:name",
+    "name": "schema:name",
+    "description": "schema:description",
+    "CatalogRecord": "dcat:CatalogRecord",
+    "Implementation": "schema:SoftwareSourceCode",
+    "Specification": "dcterms:Standard",
+    "Person": "schema:Person",
+    "Organization": "schema:Organization",
+    "Profile": "as:Profile",
+    "primaryTopic": {
+      "@id": "foaf:primaryTopic",
+      "@type": "@id"
+    },
+    "listingDate": {
+      "@id": "dcterms:issued",
+      "@type": "xsd:date"
+    },
+    "repository": {
+      "@id": "schema:codeRepository",
+      "@type": "@id"
+    },
+    "language": "schema:programmingLanguage",
+    "contact": {
+      "@id": "schema:maintainer",
+      "@type": "@id"
+    },
+    "license": "schema:license",
+    "client": "lws:client",
+    "server": "lws:server",
+    "profiles": {
+      "@reverse": "as:describes",
+      "@type": "@id"
+    }
+  }
+}

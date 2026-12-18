@@ -2,13 +2,9 @@ node_modules/
 site/node_modules/
 site/dist/
 site/.astro/
-site/.lokf-export/
 .wrangler/
 
-# Generated from the LOKF bundle by site/scripts/sync-lokf.mjs
+# Generated from catalog.yaml by site/scripts/sync.mjs
 site/src/content/docs/
 site/public/rdf/
-
-__pycache__/
-*.pyc
-.venv/
+site/public/catalog.context.jsonld
