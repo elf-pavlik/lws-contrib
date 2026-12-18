@@ -1,11 +1,21 @@
 // @ts-check
+import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
-// Keep in sync with base_iri in knowledge/index.md when changing domains.
+// Canonical record URLs live under https://w3id.org/lws/ (303-redirected to
+// the Worker at https://w3id.lws-contrib.workers.dev/).
 export default defineConfig({
-  site: 'https://lws-contrib.pages.dev',
+  site: 'https://w3id.org/lws/',
+  trailingSlash: 'never',
   integrations: [
+    sitemap({
+      serialize(item) {
+        const { pathname } = new URL(item.url);
+        const clean = pathname === '/' ? '/' : pathname.replace(/\.html$/, '').replace(/\/$/, '');
+        return { ...item, url: `https://w3id.org/lws${clean}` };
+      },
+    }),
     starlight({
       title: 'LWS',
       description:
@@ -19,8 +29,8 @@ export default defineConfig({
       ],
       sidebar: [
         {
-          label: 'Implementations',
-          items: [{ autogenerate: { directory: 'implementations' } }],
+          label: 'Catalog records',
+          items: [{ autogenerate: { directory: '' } }],
         },
       ],
     }),

@@ -23,15 +23,17 @@ const PUBLIC_RDF = resolve(SITE, 'public/rdf');
 
 // Order of the Software table in w3c/lws-protocol Implementations.md.
 const ORDER = [
-  'lws-server',
-  'lws-authn',
-  'halcyon',
-  'sparq',
-  'community-solid-server',
-  'sai-js',
-  'lws-client',
-  'hypersona',
+  '249aff02-ff13-4520-82c9-873e3de60631', // lws-server
+  '95106b43-6edf-4b0d-9cb1-a777d657f6d8', // lws-authn
+  'ecd728b2-d670-41b1-babc-6e79bae2e332', // Halcyon
+  '4984a743-d08a-4abf-8cf2-e64a0c90ad7f', // sparq
+  '18a836d1-b667-4306-bf59-3f198e31d853', // Community Solid Server
+  'd0b401ad-5538-4c6b-a07c-91f5879acaa4', // sai-js
+  'a94aa444-5388-47a5-9332-042ad61e8cb8', // lws-client
+  'be0aa2cf-41a8-4241-9e9d-0a24892ebcc9', // Hypersona
 ];
+
+const CANONICAL_BASE = 'https://w3id.org/lws';
 
 const APPLICABILITY = {
   applicable: { symbol: '●', label: 'Applicable' },
@@ -52,6 +54,18 @@ function lokf(args) {
 
 function yamlString(value) {
   return JSON.stringify(String(value).replace(/\s+/g, ' ').trim());
+}
+
+function canonicalHead(canonicalUrl) {
+  return `head:
+  - tag: link
+    attrs:
+      rel: canonical
+      href: ${yamlString(canonicalUrl)}
+  - tag: meta
+    attrs:
+      property: og:url
+      content: ${yamlString(canonicalUrl)}`;
 }
 
 function parseIndex(text) {
@@ -135,6 +149,7 @@ function conceptPage(record, conceptId, index) {
 title: ${yamlString(record.title)}
 sidebar:
   order: ${index + 1}
+${canonicalHead(`${CANONICAL_BASE}/${conceptId}`)}
 ---
 
 | Field | Value |
@@ -160,7 +175,7 @@ try {
 
   // 3. Prepare generated destinations.
   rmSync(DOCS, { recursive: true, force: true });
-  mkdirSync(join(DOCS, 'implementations'), { recursive: true });
+  mkdirSync(DOCS, { recursive: true });
   rmSync(PUBLIC_RDF, { recursive: true, force: true });
   mkdirSync(PUBLIC_RDF, { recursive: true });
 
@@ -215,7 +230,7 @@ try {
   const tableRows = concepts
     .map(({ node: implementation, conceptId }) => {
       const topic = topicOf(implementation);
-      const name = link(implementation.title, `/${conceptId}/`);
+      const name = link(implementation.title, `/${conceptId}`);
       const cells = [
         name,
         languages(implementation),
@@ -231,6 +246,7 @@ try {
   const indexPage = `---
 title: ${yamlString(title)}
 description: ${yamlString(description)}
+${canonicalHead(`${CANONICAL_BASE}/`)}
 template: splash
 hero:
   tagline: ${yamlString(description)}

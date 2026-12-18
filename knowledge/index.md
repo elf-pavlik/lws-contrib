@@ -1,7 +1,7 @@
 ---
 lokf_version: "0.3"
 okf_version: "0.3"
-base_iri: https://lws-contrib.pages.dev/
+base_iri: https://w3id.org/lws/
 context: https://lokf.nolan-nichols.com/lokf.context.jsonld
 title: LWS Implementations
 description: Software implementations of the Linked Web Storage protocol, from the LWS Implementations list.

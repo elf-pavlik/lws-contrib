@@ -2,10 +2,10 @@
 //
 // HTML comes from the Astro build, bound as the ASSETS static-assets binding
 // (see wrangler.toml, which sets run_worker_first = true so every request
-// reaches this script). The same URLs also serve RDF depending on the
-// request's Accept header:
+// reaches this script). Flat routes use one UUID segment:
 //   /                          -> /rdf/graph.{jsonld,ttl}
-//   /implementations/<slug>/   -> /rdf/implementations/<slug>.{jsonld,ttl}
+//   /<uuid>                    -> /rdf/<uuid>.{jsonld,ttl}
+// Canonical URLs are https://w3id.org/lws/<uuid>, 303-redirected here by w3id.
 
 const RDF_TYPES = {
   jsonld: { ext: 'jsonld', contentType: 'application/ld+json; charset=utf-8' },
@@ -88,6 +88,11 @@ function addLink(headers, pathname) {
   const jsonld = rdfCandidate(pathname, RDF_TYPES.jsonld.ext);
   const ttl = rdfCandidate(pathname, RDF_TYPES.turtle.ext);
   const links = [];
+  if (pathname === '/') links.push('<https://w3id.org/lws/>; rel="canonical"');
+  else if (ttl) {
+    const clean = pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '');
+    links.push(`<https://w3id.org/lws${clean}>; rel="canonical"`);
+  }
   if (ttl) links.push(`<${ttl}>; rel="alternate"; type="text/turtle"`);
   if (jsonld) links.push(`<${jsonld}>; rel="alternate"; type="application/ld+json"`);
   if (links.length) headers.set('Link', links.join(', '));

@@ -9,15 +9,18 @@ A minimal Linked Web Storage implementations site:
   built from the bundle before `astro build` (locally and in Workers Builds).
 - **RDF:** JSON-LD and Turtle generated from the same bundle with the
   [`lokf`](https://lokf.nolan-nichols.com/) CLI.
-- **Hosting:** Cloudflare Workers with static assets (`worker/index.js`)
-  that negotiates representations from the `Accept` header.
+- **Hosting:** Cloudflare Workers with static assets (`worker/index.js`,
+  deployed at `https://w3id.lws-contrib.workers.dev/`) that negotiates
+  representations from the `Accept` header.
+- **Canonical URLs:** `https://w3id.org/lws/<uuid>` (303 redirecting to the
+  Worker's flat `/<uuid>` routes).
 
 ## Layout
 
 ```
 knowledge/                 LOKF bundle (source of truth)
   index.md                 bundle metadata: base_iri, context, title
-  implementations/*.md     one Implementation concept per entry
+  <uuid>.md                one CatalogRecord concept per entry (flat)
 schema/
   lws-contrib.yaml         domain vocabulary (Implementation + fields)
   lokf.yaml                pinned copy of the LOKF core schema (0.12.0)
@@ -69,24 +72,41 @@ uvx --from 'lokf[build]==0.12.0' lokf export knowledge --schema schema/lws-contr
 bound as `ASSETS`. `wrangler.toml` sets `run_worker_first = true` so every
 request enters the Worker. On HTML page URLs it looks at `Accept` and serves
 the matching representation; otherwise it fetches the static Astro HTML from
-`ASSETS`.
+`ASSETS`. Routes are flat UUID segments.
 
 | Resource | HTML | `Accept: application/ld+json` | `Accept: text/turtle` |
 |---|---|---|---|
 | `/` | generated Starlight page | `/rdf/graph.jsonld` | `/rdf/graph.ttl` |
-| `/implementations/<slug>/` | generated Starlight page | `/rdf/implementations/<slug>.jsonld` | `/rdf/implementations/<slug>.ttl` |
+| `/<uuid>` | generated Starlight page | `/rdf/<uuid>.jsonld` | `/rdf/<uuid>.ttl` |
 
-All responses on those URLs carry `Vary: Accept` and `Link` headers pointing
-at the alternate representations. Requests with an unsupported explicit
-`Accept` type (for example `application/rdf+xml`) receive `406 Not
-Acceptable`. Generated RDF is also directly fetchable under `/rdf/`.
+All responses on those URLs carry `Vary: Accept` and `Link` headers with the
+alternate representations and the canonical `https://w3id.org/lws/...` URL.
+Requests with an unsupported explicit `Accept` type (for example
+`application/rdf+xml`) receive `406 Not Acceptable`. Generated RDF is also
+directly fetchable under `/rdf/`.
 
-Example:
+Example (see `knowledge/` for the current UUIDs):
 
 ```sh
-curl -i -H 'Accept: text/turtle' https://lws-contrib.pages.dev/
-curl -i -H 'Accept: application/ld+json' https://lws-contrib.pages.dev/implementations/sai-js/
+curl -i -H 'Accept: text/turtle' \
+  https://w3id.lws-contrib.workers.dev/249aff02-ff13-4520-82c9-873e3de60631
+curl -i -H 'Accept: application/ld+json' \
+  https://w3id.lws-contrib.workers.dev/249aff02-ff13-4520-82c9-873e3de60631
 ```
+
+### w3id.org 303 redirect
+
+The canonical namespace is `https://w3id.org/lws/`. Its `perma-id/w3id.org`
+`.htaccess` should redirect any path to the Worker, preserving the path:
+
+```apache
+RewriteEngine On
+RewriteRule ^(.*)$ https://w3id.lws-contrib.workers.dev/$1 [R=303,L,NE]
+```
+
+Thus `https://w3id.org/lws/<uuid>` 303-redirects to
+`https://w3id.lws-contrib.workers.dev/<uuid>` (HTML or RDF depending on
+`Accept`).
 
 ## Connect the repository to Cloudflare Workers Builds
 
@@ -97,20 +117,23 @@ Worker in the Cloudflare dashboard, configure:
 - **Deploy command:** `npx wrangler deploy`
 - **Root directory:** leave empty (repository root)
 
-The build command enters `site/`, runs `npm ci`, and then `npm run build`.
-Workers Builds includes Node 24 and `uv`/`uvx` in its build image, so the
-sync script uses `uvx --from 'lokf[build]==0.12.0' lokf ...` without extra
-setup. `wrangler.toml` points `main` at `worker/index.js` and binds the
-built `site/dist` directory as `ASSETS` with `run_worker_first = true`.
-Cloudflare then builds on every push to the production branch (and runs
-the preview command on other branches).
+The Worker is named `w3id` in `wrangler.toml` (giving
+`https://w3id.lws-contrib.workers.dev/`). The build command enters `site/`,
+runs `npm ci`, and then `npm run build`. Workers Builds includes Node 24 and
+`uv`/`uvx` in its build image, so the sync script uses
+`uvx --from 'lokf[build]==0.12.0' lokf ...` without extra setup.
+`wrangler.toml` points `main` at `worker/index.js` and binds the built
+`site/dist` directory as `ASSETS` with `run_worker_first = true` and
+`html_handling = "drop-trailing-slash"`. Cloudflare then builds on every
+push to the production branch (and runs the preview command on other
+branches).
 
-Optionally attach a custom domain to the Worker. If you change the public
-URL, update both:
+If you change the canonical namespace, update:
 
-- `base_iri` in `knowledge/index.md` (concept IRIs and build output), and
-  `schema/lws-contrib.yaml` vocabulary namespace if desired
-- `site` in `site/astro.config.mjs`
+- `base_iri` in `knowledge/index.md`, `site` in `site/astro.config.mjs`, and
+  the canonical/redirect URLs in `site/scripts/sync-lokf.mjs`, `worker/index.js`
+  and `schema/lws-contrib.yaml`
+- `name` in `wrangler.toml` if the Worker name changes
 
 ## Catalog record model
 
@@ -153,9 +176,10 @@ the canonical external URL of the described implementation/specification.
 
 ## Updating the list
 
-Edit or add a `CatalogRecord` concept under `knowledge/implementations/`,
-then rebuild. Values for `client` and `server` are `applicable` (●), `partial`
-(◐), or `not_applicable` (○).
+Edit or add a `CatalogRecord` concept as `knowledge/<uuid>.md`, then rebuild.
+Values for `client` and `server` are `applicable` (●), `partial` (◐), or
+`not_applicable` (○). The page route is `/<uuid>` and the canonical URL is
+`https://w3id.org/lws/<uuid>`.
 
 Currently the software table from `Implementations.md` is modelled as
 `CatalogRecord` → `Implementation`; the feature matrix is not included yet.
