@@ -75,6 +75,18 @@ records:
     listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/f857d3e3-1d9b-43ac-af0d-1a50a4026e73
 
+  - id: https://w3id.org/lws/6deac4df-9b76-420f-9880-d173fbd40c72
+    type: CatalogRecord
+    title: LWS.net
+    listingDate: 2026-12-18
+    primaryTopic: https://w3id.org/lws/7c2d8620-fc2a-4e3e-9567-9923718e0810
+
+  - id: https://w3id.org/lws/9cd1dbcf-fbc1-45b9-ae68-a664a806c89c
+    type: CatalogRecord
+    title: Samu Lang
+    listingDate: 2026-12-18
+    primaryTopic: https://w3id.org/lws/c35706b8-089c-4b5c-9c47-d77bb60a9b61
+
 implementations:
   - id: https://w3id.org/lws/3a13401c-63a8-4009-8874-854380f3c494
     type: Implementation
@@ -157,6 +169,15 @@ implementations:
     client: not_applicable
     server: applicable
 
+  - id: https://w3id.org/lws/7c2d8620-fc2a-4e3e-9567-9923718e0810
+    type: Implementation
+    title: LWS.net
+    repository: https://github.com/lws-contrib/LWS.net
+    language: [C#, TypeScript]
+    contact: https://w3id.org/lws/c35706b8-089c-4b5c-9c47-d77bb60a9b61
+    client: not_applicable
+    server: applicable
+
 persons:
   - id: https://w3id.org/lws/a7fa5d3b-4185-4d78-8a8c-46c5fd87f06b
     type: Person
@@ -165,6 +186,9 @@ persons:
       - id: https://github.com/ebremer
         type: Profile
         title: GitHub
+      - id: https://orcid.org/0000-0003-0223-1059
+        type: Profile
+        title: ORCID
 
   - id: https://w3id.org/lws/6ddabc50-ecd5-4d0b-b01d-f1fa8b364c1a
     type: Person
@@ -176,6 +200,9 @@ persons:
       - id: https://jeswr.org/#me
         type: Profile
         title: Website
+      - id: https://orcid.org/0000-0002-5771-988X
+        type: Profile
+        title: ORCID
 
   - id: https://w3id.org/lws/65665de1-d321-498e-9d0c-717095835e47
     type: Person
@@ -184,6 +211,9 @@ persons:
       - id: https://github.com/elf-pavlik
         type: Profile
         title: GitHub
+      - id: https://orcid.org/0009-0006-0128-4174
+        type: Profile
+        title: ORCID
 
   - id: https://w3id.org/lws/f857d3e3-1d9b-43ac-af0d-1a50a4026e73
     type: Person
@@ -192,3 +222,16 @@ persons:
       - id: https://github.com/laurensdeb
         type: Profile
         title: GitHub
+      - id: https://orcid.org/0000-0002-5401-418X
+        type: Profile
+        title: ORCID
+  - id: https://w3id.org/lws/c35706b8-089c-4b5c-9c47-d77bb60a9b61
+    type: Person
+    name: Samu Lang
+    profiles:
+      - id: https://github.com/langsamu
+        type: Profile
+        title: GitHub
+      - id: https://orcid.org/0000-0002-4243-4400
+        type: Profile
+        title: ORCID
