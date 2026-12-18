@@ -402,6 +402,8 @@ classes:
     is_a: Agent
     mixins:
       - Concept
+    slots:
+      - profiles # LWS Contrib extension (see schema/lws-contrib.yaml)
     description: >-
       An individual person. Usable both as an inline Agent value (author,
       publisher) and as a standalone Concept document with a body and typed

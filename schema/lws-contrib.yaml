@@ -21,6 +21,7 @@ prefixes:
   dcat: http://www.w3.org/ns/dcat#
   dcterms: http://purl.org/dc/terms/
   foaf: http://xmlns.com/foaf/0.1/
+  as: https://www.w3.org/ns/activitystreams#
   lwscontrib: https://w3id.org/lws/vocab/
 
 classes:
@@ -64,10 +65,17 @@ classes:
       - contact
       - client
       - server
+      - repository
     slot_usage:
       license:
         description: The license under which the implementation is offered, as listed upstream.
         range: string
+
+  Profile:
+    is_a: Concept
+    description: >-
+      A profile on an external service (GitHub, ORCID, ...).
+    class_uri: as:Profile
 
 slots:
   primaryTopic:
@@ -79,6 +87,16 @@ slots:
     description: Date when the resource was listed in the catalog.
     range: date
     slot_uri: dcterms:issued
+  repository:
+    description: Source code repository or project location.
+    range: uriorcurie
+    slot_uri: schema:codeRepository
+  profiles:
+    description: Profiles of the person on external services (GitHub, ORCID, ...).
+    range: Profile
+    multivalued: true
+    inlined_as_list: true
+    slot_uri: as:Profile
   language:
     description: Programming language(s) used by the implementation.
     range: string

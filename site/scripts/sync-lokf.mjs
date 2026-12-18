@@ -101,7 +101,18 @@ function agents(value) {
     .map((agent) => {
       if (typeof agent === 'string') return /^https?:\/\//.test(agent) ? link(agent, agent) : cell(agent);
       const label = agent.name || agent.id || 'agent';
-      return agent.id ? link(label, agent.id) : cell(label);
+      const profiles = asList(agent.profiles);
+      const profileUrl = (profile) =>
+        typeof profile === 'string' ? profile : profile?.id;
+      const primaryUrl = profileUrl(profiles[0]) || agent.id;
+      const parts = [primaryUrl ? link(label, primaryUrl) : cell(label)];
+      for (const [index, profile] of profiles.slice(1).entries()) {
+        const url = profileUrl(profile);
+        if (!url) continue;
+        const profileTitle = (typeof profile === 'object' && profile.title) || `Profile ${index + 2}`;
+        parts.push(link(profileTitle, url));
+      }
+      return parts.join(', ');
     })
     .join(', ');
 }
@@ -134,7 +145,9 @@ function conceptPage(record, conceptId, index) {
   const rows = [];
   if (record.description) rows.push(['Description', cell(record.description)]);
   rows.push(
-    ['Project', topic.id ? link(topic.id, topic.id) : '—'],
+    ['Repository', topic.repository
+      ? link(topic.repository, topic.repository)
+      : topic.id ? link(topic.id, topic.id) : '—'],
     ['Language', languages(record)],
     ['Contact', contacts(record)],
     ['License', cell(topic.license || '—')],

@@ -23,7 +23,7 @@ knowledge/                 LOKF bundle (source of truth)
   <uuid>.md                one CatalogRecord concept per entry (flat)
 schema/
   lws-contrib.yaml         domain vocabulary (Implementation + fields)
-  lokf.yaml                pinned copy of the LOKF core schema (0.12.0)
+  lokf.yaml                pinned LOKF core schema (0.12.0) plus Person `profiles` slot
 site/                      Astro Starlight site
   scripts/sync-lokf.mjs    validates bundle, exports RDF, generates pages
   scripts/build.sh         Cloudflare Workers Builds build command
@@ -144,16 +144,22 @@ inline `primaryTopic` describing the thing being catalogued.
 ```yaml
 ---
 type: CatalogRecord
+id: https://w3id.org/lws/249aff02-ff13-4520-82c9-873e3de60631
 title: lws-server
 primaryTopic:
-  id: https://github.com/ebremer/lws-server
+  id: https://w3id.org/lws/3a13401c-63a8-4009-8874-854380f3c494
   type: Implementation
   title: lws-server
+  repository: https://github.com/ebremer/lws-server
   language: [Java]
   contact:
     - type: Person
-      id: https://github.com/ebremer
+      id: https://w3id.org/lws/a7fa5d3b-4185-4d78-8a8c-46c5fd87f06b
       name: "@ebremer"
+      profiles:
+        - id: https://github.com/ebremer
+          type: Profile
+          title: GitHub
   license: Apache License 2.0
   client: not_applicable
   server: applicable
@@ -163,16 +169,25 @@ source:
 ---
 ```
 
+All three entity kinds have `https://w3id.org/lws/<uuid>` IDs: the
+`CatalogRecord`, its `primaryTopic` (`Implementation` or `Specification`), and
+`Person` contacts. An `Implementation` keeps its source URL in `repository`;
+a `Person` links GitHub/ORCID/etc. `Profile` objects via `profiles`.
+
 `primaryTopic.type` can be `Implementation` (maps to
 `schema:SoftwareSourceCode`) or `Specification` (maps to `dcterms:Standard`,
-with an optional `publisher` Agent). RDF projection uses DCAT/FOAF terms:
+with an optional `publisher` Agent). RDF projection uses DCAT/FOAF/AS terms:
 
 - `CatalogRecord` → `dcat:CatalogRecord`
 - `primaryTopic` → `foaf:primaryTopic`
 - `listingDate` → `dcterms:issued`
+- `repository` → `schema:codeRepository`
+- `profiles` → `as:Profile` (each value typed `as:Profile`)
 
-The record IRI comes from `base_iri` plus its file path; `primaryTopic.id` is
-the canonical external URL of the described implementation/specification.
+The record IRI comes from `base_iri` plus its file path; explicit `id`s on
+records, implementations and people use the same `https://w3id.org/lws/`
+namespace. `schema/lokf.yaml` carries one local extension: the `profiles`
+slot on `Person` (declared in `schema/lws-contrib.yaml`).
 
 ## Updating the list
 
