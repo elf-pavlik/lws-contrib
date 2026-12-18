@@ -68,7 +68,7 @@ function languages(implementation) {
   return list.length ? list.map(cell).join(', ') : '—';
 }
 
-function contacts(value, byId) {
+function contacts(value, byId, recordByTopic) {
   const list = asList(value).map((agent) =>
     typeof agent === 'string' ? (byId.get(agent) ?? { id: agent }) : agent,
   );
@@ -77,8 +77,8 @@ function contacts(value, byId) {
     .map((person) => {
       if (typeof person === 'string') return cell(person);
       const label = person.name || person.id || 'person';
-      const href = person.id ? `/${slugOf(person)}` : null;
-      return href ? link(label, href) : cell(label);
+      const record = person.id ? recordByTopic.get(person.id) : null;
+      return record ? link(label, `/${slugOf(record)}`) : cell(label);
     })
     .join(', ');
 }
@@ -155,7 +155,7 @@ function profilesList(person) {
     .join(', ') || '—';
 }
 
-function recordPage(record, topic, byId) {
+function recordPage(record, topic, byId, recordByTopic) {
   const slug = slugOf(record);
   if (topic?.type === 'Person') {
     const rows = [
@@ -173,8 +173,11 @@ ${fieldTable(rows)}
 ${rdfLinks(slug)}
 `;
   }
+  const implementationRecord = topic ? recordByTopic.get(topic.id) : null;
   const rows = [
-    ['Implementation', topic ? link(topic.title, `/${slugOf(topic)}`) : '—'],
+    ['Implementation', topic
+      ? implementationRecord ? link(topic.title, `/${slugOf(implementationRecord)}`) : cell(topic.title)
+      : '—'],
     ['Repository', topic?.repository ? link(topic.repository, topic.repository) : '—'],
   ];
   if (topic?.description || record.description) {
@@ -182,7 +185,7 @@ ${rdfLinks(slug)}
   }
   rows.push(
     ['Language', languages(topic ?? {})],
-    ['Contact', contacts(topic?.contact, byId)],
+    ['Contact', contacts(topic?.contact, byId, recordByTopic)],
     ['License', cell(topic?.license || '—')],
     ['Client', applicability(topic?.client, true)],
     ['Server', applicability(topic?.server, true)],
@@ -220,7 +223,7 @@ writeFileSync(join(PUBLIC_RDF, 'graph.ttl'), await asyncToTurtle(graphDocument))
 for (const record of records) {
   if (!topicOf(record)) throw new Error(`primaryTopic not found for record ${record.id}`);
   await writeRdf(record, recordDocument(record)['@graph']);
-  writeFileSync(join(DOCS, `${slugOf(record)}.md`), recordPage(record, topicOf(record), byId));
+  writeFileSync(join(DOCS, `${slugOf(record)}.md`), recordPage(record, topicOf(record), byId, recordByTopic));
 }
 
 // Topic IDs (persons, implementations) 303-redirect to the catalog record
@@ -240,8 +243,9 @@ const description = data.description || '';
 const canonicalBase = data.base_iri || 'https://w3id.org/lws/';
 const tableRows = implementations
   .map((implementation) => {
+    const record = recordByTopic.get(implementation.id);
     const cells = [
-      link(implementation.title, `/${slugOf(recordByTopic.get(implementation.id) ?? implementation)}`),
+      record ? link(implementation.title, `/${slugOf(record)}`) : cell(implementation.title),
       implementation.repository ? link(implementation.repository, implementation.repository) : '—',
       languages(implementation),
       cell(implementation.license || '—'),
