@@ -6,6 +6,9 @@
 //   /                          -> /rdf/graph.{jsonld,ttl}
 //   /<uuid>                    -> /rdf/<uuid>.{jsonld,ttl}
 // Canonical URLs are https://w3id.org/lws/<uuid>, 303-redirected here by w3id.
+// Topic IDs (persons, implementations) 303-redirect to their catalog record
+// (worker/redirects.js).
+import personRedirects from './redirects.js';
 
 const RDF_TYPES = {
   jsonld: { ext: 'jsonld', contentType: 'application/ld+json; charset=utf-8' },
@@ -127,6 +130,20 @@ export default {
 
     const url = new URL(request.url);
     const pathname = url.pathname;
+
+    const cleanPath = pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '');
+    const slug = cleanPath.startsWith('/') ? cleanPath.slice(1) : cleanPath;
+    const recordSlug = personRedirects[slug];
+    if (recordSlug) {
+      return new Response(null, {
+        status: 303,
+        headers: {
+          Location: `/${recordSlug}${url.search}`,
+          Vary: 'Accept',
+        },
+      });
+    }
+
     const desired = negotiate(request.headers.get('Accept'));
 
     if (desired === 'jsonld' || desired === 'turtle') {

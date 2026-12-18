@@ -51,6 +51,30 @@ records:
     listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/bafc52a3-0813-4083-a78e-c69c3b46a63c
 
+  - id: https://w3id.org/lws/b3b48de5-9393-4295-b4e9-83314a972021
+    type: CatalogRecord
+    title: Erich Bremer
+    listingDate: 2026-12-18
+    primaryTopic: https://w3id.org/lws/a7fa5d3b-4185-4d78-8a8c-46c5fd87f06b
+
+  - id: https://w3id.org/lws/100758a7-9e5a-4960-82c0-4d2142edc555
+    type: CatalogRecord
+    title: Jesse Wright
+    listingDate: 2026-12-18
+    primaryTopic: https://w3id.org/lws/6ddabc50-ecd5-4d0b-b01d-f1fa8b364c1a
+
+  - id: https://w3id.org/lws/2a661fed-5579-4b67-99a7-4aaa243653d5
+    type: CatalogRecord
+    title: elf Pavlik
+    listingDate: 2026-12-18
+    primaryTopic: https://w3id.org/lws/65665de1-d321-498e-9d0c-717095835e47
+
+  - id: https://w3id.org/lws/72ad789e-7fab-4d19-91f5-01a8e6ecc360
+    type: CatalogRecord
+    title: Laurens Debackere
+    listingDate: 2026-12-18
+    primaryTopic: https://w3id.org/lws/f857d3e3-1d9b-43ac-af0d-1a50a4026e73
+
 implementations:
   - id: https://w3id.org/lws/3a13401c-63a8-4009-8874-854380f3c494
     type: Implementation

@@ -3,6 +3,7 @@ site/node_modules/
 site/dist/
 site/.astro/
 .wrangler/
+worker/redirects.js
 
 # Generated from catalog.yaml by site/scripts/sync.mjs
 site/src/content/docs/

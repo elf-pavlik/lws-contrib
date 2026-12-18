@@ -101,10 +101,14 @@ request enters the Worker. Routes are flat UUID segments.
 | Resource | HTML | `Accept: application/ld+json` | `Accept: text/turtle` |
 |---|---|---|---|
 | `/` | implementations list (no people) | `/rdf/graph.jsonld` | `/rdf/graph.ttl` |
-| `/<uuid>` | page for record/implementation/person | `/rdf/<uuid>.jsonld` | `/rdf/<uuid>.ttl` |
+| `/<record-uuid>` | catalog record page | `/rdf/<record-uuid>.jsonld` | `/rdf/<record-uuid>.ttl` |
+| `/<topic-uuid>` | `303` to its catalog record | `303` to its catalog record | `303` to its catalog record |
 
-`/<uuid>` covers catalog records, implementations and persons; each has an
-HTML page and its own RDF document.
+Every catalog record has an HTML page and RDF document. Topic IDs
+(implementations and persons) have no own representation: a request to a
+topic ID `/<topic-uuid>` 303-redirects to the catalog record whose
+`primaryTopic` is that topic. The mapping is generated from `catalog.yaml`
+into `worker/redirects.js`.
 
 All responses on those URLs carry `Vary: Accept` and `Link` headers with the
 alternate representations and the canonical `https://w3id.org/lws/...` URL.
@@ -133,7 +137,8 @@ RewriteRule ^(.*)$ https://w3id.lws-contrib.workers.dev/$1 [R=303,L,NE]
 
 Thus `https://w3id.org/lws/<uuid>` 303-redirects to
 `https://w3id.lws-contrib.workers.dev/<uuid>`, which serves HTML or RDF
-depending on the `Accept` header.
+depending on the `Accept` header (topic IDs redirect once more to their
+catalog record).
 
 ## Connect the repository to Cloudflare Workers Builds
 
@@ -160,9 +165,10 @@ If you change the canonical namespace, update:
 
 ## Updating the catalog
 
-Edit `catalog.yaml` and rebuild. `records` reference implementations via
-`primaryTopic`; implementations reference people via `contact`;
+Edit `catalog.yaml` and rebuild. `records` reference implementations or
+persons via `primaryTopic`; implementations reference people via `contact`;
 `client`/`server` values are `applicable` (●), `partial` (◐), or
-`not_applicable` (○). The HTML page at `/` lists implementations (not people);
-every catalog record, implementation and person also has its own HTML page
-and RDF at `/<uuid>`, `/rdf/<uuid>.jsonld` and `/rdf/<uuid>.ttl`.
+`not_applicable` (○). The HTML page at `/` lists implementations (not people).
+Every catalog record has an HTML page and RDF at `/<record-uuid>`,
+`/rdf/<record-uuid>.jsonld` and `/rdf/<record-uuid>.ttl`; implementation and
+person IDs 303-redirect to their catalog record.
