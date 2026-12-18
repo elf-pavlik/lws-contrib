@@ -70,19 +70,30 @@ const asList = (value) => {
   return Array.isArray(value) ? value : [value];
 };
 
+// CatalogRecord entries carry the described resource under primaryTopic. Older
+// plain-concept entries fall back to the record itself.
+const topicOf = (record) => {
+  const topic = asList(record.primaryTopic)[0];
+  return topic && typeof topic === 'object' ? topic : record;
+};
+
 const cell = (value) => String(value ?? '—').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
 const link = (label, href) => `[${cell(label)}](${href})`;
 
-function contacts(implementation) {
-  const list = asList(implementation.contact);
+function agents(value) {
+  const list = asList(value);
   if (!list.length) return '—';
   return list
-    .map((person) => {
-      if (typeof person === 'string') return /^https?:\/\//.test(person) ? link(person, person) : cell(person);
-      const label = person.name || person.id || 'contact';
-      return person.id ? link(label, person.id) : cell(label);
+    .map((agent) => {
+      if (typeof agent === 'string') return /^https?:\/\//.test(agent) ? link(agent, agent) : cell(agent);
+      const label = agent.name || agent.id || 'agent';
+      return agent.id ? link(label, agent.id) : cell(label);
     })
     .join(', ');
+}
+
+function contacts(record) {
+  return agents(topicOf(record).contact);
 }
 
 function applicability(value, long = false) {
@@ -91,34 +102,37 @@ function applicability(value, long = false) {
   return long ? `${entry.symbol} ${entry.label}` : entry.symbol;
 }
 
-function languages(implementation) {
-  const list = asList(implementation.language);
+function languages(record) {
+  const list = asList(topicOf(record).language);
   return list.length ? list.map(cell).join(', ') : '—';
 }
 
-function sources(implementation) {
-  const list = asList(implementation.source);
+function sources(record) {
+  const list = asList(record.source);
   if (!list.length) return '—';
   return list
     .map((url) => (typeof url === 'string' && /^https?:\/\//.test(url) ? link(url, url) : cell(url)))
     .join(', ');
 }
 
-function conceptPage(implementation, conceptId, index) {
-  const rows = [
-    ['Project', implementation.resource
-      ? link(implementation.resource, implementation.resource)
-      : '—'],
-    ['Language', languages(implementation)],
-    ['Contact', contacts(implementation)],
-    ['License', cell(implementation.license || '—')],
-    ['Client', applicability(implementation.client, true)],
-    ['Server', applicability(implementation.server, true)],
-    ['Source', sources(implementation)],
-  ];
-  const body = String(implementation.body || '').trim();
+function conceptPage(record, conceptId, index) {
+  const topic = topicOf(record);
+  const rows = [];
+  if (record.description) rows.push(['Description', cell(record.description)]);
+  rows.push(
+    ['Project', topic.id ? link(topic.id, topic.id) : '—'],
+    ['Language', languages(record)],
+    ['Contact', contacts(record)],
+    ['License', cell(topic.license || '—')],
+    ['Client', applicability(topic.client, true)],
+    ['Server', applicability(topic.server, true)],
+  );
+  if (topic.publisher) rows.push(['Publisher', agents(topic.publisher)]);
+  if (record.listingDate) rows.push(['Listed', cell(record.listingDate)]);
+  rows.push(['Source', sources(record)]);
+  const body = String(record.body || '').trim();
   return `---
-title: ${yamlString(implementation.title)}
+title: ${yamlString(record.title)}
 sidebar:
   order: ${index + 1}
 ---
@@ -200,14 +214,15 @@ try {
   const intro = body.replace(/^\s*#\s+.*\n+/, '').trim();
   const tableRows = concepts
     .map(({ node: implementation, conceptId }) => {
+      const topic = topicOf(implementation);
       const name = link(implementation.title, `/${conceptId}/`);
       const cells = [
         name,
         languages(implementation),
         contacts(implementation),
-        cell(implementation.license || '—'),
-        applicability(implementation.client),
-        applicability(implementation.server),
+        cell(topic.license || '—'),
+        applicability(topic.client),
+        applicability(topic.server),
       ];
       return `| ${cells.join(' | ')} |`;
     })

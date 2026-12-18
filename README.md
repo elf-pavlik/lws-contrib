@@ -3,8 +3,8 @@
 A minimal Linked Web Storage implementations site:
 
 - **Data source:** a [LOKF](https://lokf.nolan-nichols.com/) bundle in
-  `knowledge/`, listing the software from
-  [`w3c/lws-protocol/Implementations.md`](https://github.com/w3c/lws-protocol/blob/main/Implementations.md).
+  `knowledge/`, with DCAT `CatalogRecord` entries whose `primaryTopic` is a
+  specification or an implementation.
 - **HTML:** [Astro](https://astro.build/) + [Starlight](https://starlight.astro.build/),
   built from the bundle before `astro build` (locally and in Workers Builds).
 - **RDF:** JSON-LD and Turtle generated from the same bundle with the
@@ -112,13 +112,50 @@ URL, update both:
   `schema/lws-contrib.yaml` vocabulary namespace if desired
 - `site` in `site/astro.config.mjs`
 
+## Catalog record model
+
+Each file under `knowledge/` is a `CatalogRecord` concept. The record carries
+the catalog metadata (`title`, `description`, `listingDate`, `source`) and an
+inline `primaryTopic` describing the thing being catalogued.
+
+```yaml
+---
+type: CatalogRecord
+title: lws-server
+primaryTopic:
+  id: https://github.com/ebremer/lws-server
+  type: Implementation
+  title: lws-server
+  language: [Java]
+  contact:
+    - type: Person
+      id: https://github.com/ebremer
+      name: "@ebremer"
+  license: Apache License 2.0
+  client: not_applicable
+  server: applicable
+listingDate: 2026-12-18
+source:
+  - https://github.com/w3c/lws-protocol/blob/main/Implementations.md
+---
+```
+
+`primaryTopic.type` can be `Implementation` (maps to
+`schema:SoftwareSourceCode`) or `Specification` (maps to `dcterms:Standard`,
+with an optional `publisher` Agent). RDF projection uses DCAT/FOAF terms:
+
+- `CatalogRecord` → `dcat:CatalogRecord`
+- `primaryTopic` → `foaf:primaryTopic`
+- `listingDate` → `dcterms:issued`
+
+The record IRI comes from `base_iri` plus its file path; `primaryTopic.id` is
+the canonical external URL of the described implementation/specification.
+
 ## Updating the list
 
-Edit or add a concept under `knowledge/implementations/`, then rebuild. Each
-concept uses the `Implementation` type from `schema/lws-contrib.yaml`
-(`language`, `contact`, `client`, `server`, plus inherited LOKF fields such
-as `title`, `resource`, `license`, `source`). Values for `client` and `server`
-are `applicable` (●), `partial` (◐), or `not_applicable` (○).
+Edit or add a `CatalogRecord` concept under `knowledge/implementations/`,
+then rebuild. Values for `client` and `server` are `applicable` (●), `partial`
+(◐), or `not_applicable` (○).
 
-Currently only the software table from `Implementations.md` is modelled; the
-feature matrix is not included yet.
+Currently the software table from `Implementations.md` is modelled as
+`CatalogRecord` → `Implementation`; the feature matrix is not included yet.

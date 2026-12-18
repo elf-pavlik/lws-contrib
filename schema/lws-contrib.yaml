@@ -1,14 +1,14 @@
-# Domain vocabulary for the LWS implementations list.
+# Domain vocabulary for the LWS contrib DCAT catalog.
 #
-# It imports the LOKF core schema (lokf.yaml beside this file) and adds one
-# concept class, Implementation, with the few fields needed to express the
-# table in w3c/lws-protocol Implementations.md as linked data.
+# It imports the LOKF core schema (lokf.yaml beside this file) and adds DCAT
+# CatalogRecord entries whose primaryTopic is a Specification or an
+# Implementation.
 id: https://lws-contrib.pages.dev/schema/lws-contrib
 name: lws_contrib
-title: LWS Implementations vocabulary
+title: LWS Contrib catalog vocabulary
 description: >-
-  Minimal LOKF domain vocabulary for listing Linked Web Storage
-  implementations.
+  Minimal LOKF domain vocabulary for DCAT catalog records of Linked Web
+  Storage specifications and implementations.
 license: https://creativecommons.org/licenses/by/4.0/
 imports:
   - linkml:types
@@ -18,11 +18,43 @@ prefixes:
   linkml: https://w3id.org/linkml/
   lokf: https://w3id.org/lokf/
   schema: http://schema.org/
+  dcat: http://www.w3.org/ns/dcat#
+  dcterms: http://purl.org/dc/terms/
+  foaf: http://xmlns.com/foaf/0.1/
   lwscontrib: https://lws-contrib.pages.dev/vocab/
 
 classes:
-  Implementation:
+  CatalogRecord:
     is_a: Concept
+    description: >-
+      A record in the catalog describing the registration of a single
+      specification or implementation.
+    class_uri: dcat:CatalogRecord
+    slots:
+      - primaryTopic
+      - listingDate
+    slot_usage:
+      primaryTopic:
+        required: true
+
+  CatalogResource:
+    is_a: Concept
+    abstract: true
+    description: >-
+      A resource described by a catalog record's primaryTopic.
+    slots:
+      - publisher
+
+  Specification:
+    is_a: CatalogResource
+    description: >-
+      A specification or standard described by a catalog record.
+    class_uri: dcterms:Standard
+    close_mappings:
+      - schema:TechArticle
+
+  Implementation:
+    is_a: CatalogResource
     description: >-
       A software implementation of the Linked Web Storage protocol, with
       applicability as a client and/or server.
@@ -38,6 +70,15 @@ classes:
         range: string
 
 slots:
+  primaryTopic:
+    description: The resource described by the catalog record.
+    range: CatalogResource
+    inlined: true
+    slot_uri: foaf:primaryTopic
+  listingDate:
+    description: Date when the resource was listed in the catalog.
+    range: date
+    slot_uri: dcterms:issued
   language:
     description: Programming language(s) used by the implementation.
     range: string
