@@ -4,7 +4,7 @@ A minimal Linked Web Storage catalog of specifications and implementations:
 
 - **Data:** a single [`catalog.yaml`](./catalog.yaml) file with DCAT
   `CatalogRecord` entries, specifications, programming languages,
-  implementations, and people.
+  software, and people.
 - **RDF:** parsed to JSON and combined with
   [`catalog.context.jsonld`](./catalog.context.jsonld); served as JSON-LD and
   Turtle through content negotiation.
@@ -26,7 +26,7 @@ catalog.context.jsonld     custom JSON-LD context
 site/                      Astro Starlight site
   scripts/sync.mjs         parses YAML, builds RDF, generates the / page
   scripts/build.sh         Cloudflare Workers Builds build command
-  public/rdf/              generated JSON-LD and Turtle (gitignored)
+  public/rdf/              generated JSON-LD and Turtle assets for the Worker (gitignored)
   src/content/docs/        generated Starlight pages (gitignored)
 worker/index.js            Cloudflare Worker for content negotiation
 .node-version              Node version for Workers Builds (24)
@@ -46,39 +46,37 @@ npm run preview    # static preview; the Worker only runs on Cloudflare
 
 `scripts/sync.mjs` parses `catalog.yaml` with `yaml`, expands it with the
 custom context using `jsonld`, writes Turtle with `n3`, and generates the
-Starlight page at `/` listing implementations, specifications, and languages
-from the same data.
+Starlight page at `/` listing software, specifications, and languages from the
+same data.
 
 ## Catalog model
 
 `catalog.yaml` has five top-level lists: `records`, `specifications`,
-`languages`, `implementations`, and `persons`. Catalog records,
-implementations, and persons use `https://w3id.org/lws/<uuid>` identifiers.
+`languages`, `implementations`, and `persons`. Software entries under
+`implementations` have `type: Software`; catalog records, software, and persons
+use `https://w3id.org/lws/<uuid>` identifiers.
 Specifications with a W3C TR URL use that TR shortlink as their identifier;
 drafts without a TR URL use a UUID under `https://w3id.org/lws/`. Programming
 languages use Wikidata entity IRIs (`wd:` = `http://www.wikidata.org/entity/`)
 and follow the [Wikibase RDF dump format](https://www.mediawiki.org/wiki/Wikibase/Indexing/RDF_Dump_Format):
-they are `wikibase:Item`s with `wdt:P31 wd:Q9143` (programming language).
-Implementation `language` values reference those Wikidata IDs.
+they are typed as `ProgrammingLanguage`. Software `language`
+values reference those Wikidata IDs.
 
 ```yaml
 records:
   - id: https://w3id.org/lws/249aff02-ff13-4520-82c9-873e3de60631
     type: CatalogRecord
     title: lws-server
-    listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/3a13401c-63a8-4009-8874-854380f3c494
 
   - id: https://w3id.org/lws/6579e486-bebd-41e8-abcf-2721921bd2d4
     type: CatalogRecord
     title: Linked Web Storage Protocol 1.0
-    listingDate: 2026-12-18
     primaryTopic: https://www.w3.org/TR/lws10-core/
 
   - id: https://w3id.org/lws/95d4e15a-a558-4868-b282-95664fe58d83
     type: CatalogRecord
     title: Java
-    listingDate: 2026-12-18
     primaryTopic: http://www.wikidata.org/entity/Q251
 
 specifications:
@@ -92,14 +90,13 @@ specifications:
 
 languages:
   - id: http://www.wikidata.org/entity/Q251
-    type: [ProgrammingLanguage, WikibaseItem]
+    type: ProgrammingLanguage
     title: Java
     description: object-oriented programming language
-    instanceOf: http://www.wikidata.org/entity/Q9143
 
 implementations:
   - id: https://w3id.org/lws/3a13401c-63a8-4009-8874-854380f3c494
-    type: Implementation
+    type: Software
     title: lws-server
     repository: https://github.com/ebremer/lws-server
     language: [http://www.wikidata.org/entity/Q251]
@@ -121,11 +118,10 @@ persons:
 The custom context maps:
 
 - `CatalogRecord` → `dcat:CatalogRecord`, `primaryTopic` → `foaf:primaryTopic`
-- `listingDate` → `dcterms:issued` (typed `xsd:date`), `editorDraft` → `schema:url`
+- `editorDraft` → `schema:url`
 - `Specification` → `dcterms:Standard`
-- `ProgrammingLanguage` → `schema:ComputerLanguage`, `WikibaseItem` →
-  `wikibase:Item`, `instanceOf` → `wdt:P31`
-- `Implementation` → `schema:SoftwareSourceCode`, `repository` →
+- `ProgrammingLanguage` → `schema:ComputerLanguage`
+- `Software` → `sd:Software` (`https://w3id.org/okn/o/sd#Software`), `repository` →
   `schema:codeRepository`, `language` → `schema:programmingLanguage` (IRI)
 - `contact` → `schema:maintainer`, `client`/`server` → `lws:client`/`lws:server`
 - `Person` → `schema:Person`, `Profile` → `as:Profile`
@@ -142,14 +138,14 @@ bound as `ASSETS`. `wrangler.toml` sets `run_worker_first = true` so every
 request enters the Worker. Record routes are flat UUID segments; topic slugs
 include specification TR shortnames such as `/lws10-core`.
 
-| Resource | HTML | `Accept: application/ld+json` | `Accept: text/turtle` |
+| Resource | `Accept: text/html` | `Accept: application/ld+json` | `Accept: text/turtle` |
 |---|---|---|---|
-| `/` | implementations, specifications, and languages lists (no people) | `/rdf/graph.jsonld` | `/rdf/graph.ttl` |
-| `/<record-uuid>` | catalog record page | `/rdf/<record-uuid>.jsonld` | `/rdf/<record-uuid>.ttl` |
+| `/` | software, specifications, and languages lists (no people) | catalog graph as JSON-LD | catalog graph as Turtle |
+| `/<record-uuid>` | catalog record page | catalog record as JSON-LD | catalog record as Turtle |
 | `/<topic-slug>` | `303` to its catalog record | `303` to its catalog record | `303` to its catalog record |
 
-Every catalog record has an HTML page and RDF document. Topic IDs
-(implementations, specifications, languages, and persons) have no own
+Every catalog record has an HTML page and RDF representations on the same URL.
+Topic IDs (software, specifications, languages, and persons) have no own
 representation: a request to a topic slug `/<topic-slug>` 303-redirects to the
 catalog record whose `primaryTopic` is that topic. A specification's topic
 slug is its TR shortname (for example `/lws10-core`) when it has a TR URL, or
@@ -157,11 +153,11 @@ its UUID otherwise. A language's topic slug is its Wikidata QID (for example
 `/Q251`). The mapping is generated from `catalog.yaml` into
 `worker/redirects.js`.
 
-All responses on those URLs carry `Vary: Accept` and `Link` headers with the
-alternate representations and the canonical `https://w3id.org/lws/...` URL.
-Requests with an unsupported explicit `Accept` type (for example
-`application/rdf+xml`) receive `406 Not Acceptable`. Generated RDF is also
-directly fetchable under `/rdf/`.
+All responses on those URLs carry `Vary: Accept` and a `Link` header with the
+canonical `https://w3id.org/lws/...` URL. Requests with an unsupported explicit
+`Accept` type (for example `application/rdf+xml`) receive `406 Not Acceptable`.
+Only content negotiation is supported: internal `/rdf/` assets are not exposed
+as `.jsonld` or `.ttl` routes.
 
 Example:
 
@@ -214,15 +210,16 @@ If you change the canonical namespace, update:
 ## Updating the catalog
 
 Edit `catalog.yaml` and rebuild. `records` reference specifications,
-languages, implementations, or persons via `primaryTopic`; implementations
-reference languages via `language` and people via `contact`; `client`/`server`
+languages, software, or persons via `primaryTopic`; software entries reference
+languages via `language` and people via `contact`; `client`/`server`
 values are `applicable` (●), `partial` (◐), or `not_applicable` (○). The HTML
-page at `/` lists implementations, specifications, and programming languages
-(not people). Every catalog record has an HTML page and RDF at
-`/<record-uuid>`, `/rdf/<record-uuid>.jsonld` and `/rdf/<record-uuid>.ttl`;
-implementation, specification, language, and person IDs 303-redirect to their
-catalog record.
+page at `/` lists software, specifications, and programming languages
+(not people). Every catalog record has an HTML page and negotiated RDF representations at
+`/<record-uuid>`; implementation, specification, language, and person IDs
+303-redirect to their catalog record.
 
-Related records are linked on HTML pages: a programming language page lists the
-implementations that use it, and a person page lists the implementations whose
-`contact` references that person.
+Every record page shows a type paragraph under the title (`Person`, `Software`,
+`Programming Language`, or `Specification`). Related records are linked on HTML
+pages: a programming language page lists the software that uses it, and a
+person page has the name as its main header with profiles and software as
+unordered lists.

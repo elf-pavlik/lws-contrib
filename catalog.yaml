@@ -6,193 +6,161 @@ records:
   - id: https://w3id.org/lws/249aff02-ff13-4520-82c9-873e3de60631
     type: CatalogRecord
     title: lws-server
-    listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/3a13401c-63a8-4009-8874-854380f3c494
 
   - id: https://w3id.org/lws/95106b43-6edf-4b0d-9cb1-a777d657f6d8
     type: CatalogRecord
     title: lws-authn
-    listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/876b15c6-7cf8-4c36-893c-b78ba872ab83
 
   - id: https://w3id.org/lws/ecd728b2-d670-41b1-babc-6e79bae2e332
     type: CatalogRecord
     title: Halcyon
-    listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/e65d96d9-ddd3-4547-bafd-cb60fe454f84
 
   - id: https://w3id.org/lws/4984a743-d08a-4abf-8cf2-e64a0c90ad7f
     type: CatalogRecord
     title: sparq
-    listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/7df971cf-2196-41a4-9976-d8353aa779e8
 
   - id: https://w3id.org/lws/18a836d1-b667-4306-bf59-3f198e31d853
     type: CatalogRecord
     title: Community Solid Server
-    listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/c666abf5-e462-4ede-81b4-92345589fa52
 
   - id: https://w3id.org/lws/d0b401ad-5538-4c6b-a07c-91f5879acaa4
     type: CatalogRecord
     title: sai-js
-    listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/0fe10493-9807-44f5-9fec-e58db01b006e
 
   - id: https://w3id.org/lws/a94aa444-5388-47a5-9332-042ad61e8cb8
     type: CatalogRecord
     title: lws-client
-    listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/73c28e3d-e4be-4f23-9853-10f88d034600
 
   - id: https://w3id.org/lws/be0aa2cf-41a8-4241-9e9d-0a24892ebcc9
     type: CatalogRecord
     title: Hypersona
-    listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/bafc52a3-0813-4083-a78e-c69c3b46a63c
 
   - id: https://w3id.org/lws/b3b48de5-9393-4295-b4e9-83314a972021
     type: CatalogRecord
     title: Erich Bremer
-    listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/a7fa5d3b-4185-4d78-8a8c-46c5fd87f06b
 
   - id: https://w3id.org/lws/100758a7-9e5a-4960-82c0-4d2142edc555
     type: CatalogRecord
     title: Jesse Wright
-    listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/6ddabc50-ecd5-4d0b-b01d-f1fa8b364c1a
 
   - id: https://w3id.org/lws/2a661fed-5579-4b67-99a7-4aaa243653d5
     type: CatalogRecord
     title: elf Pavlik
-    listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/65665de1-d321-498e-9d0c-717095835e47
 
   - id: https://w3id.org/lws/72ad789e-7fab-4d19-91f5-01a8e6ecc360
     type: CatalogRecord
     title: Laurens Debackere
-    listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/f857d3e3-1d9b-43ac-af0d-1a50a4026e73
 
   - id: https://w3id.org/lws/6deac4df-9b76-420f-9880-d173fbd40c72
     type: CatalogRecord
     title: LWS.net
-    listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/7c2d8620-fc2a-4e3e-9567-9923718e0810
 
   - id: https://w3id.org/lws/9cd1dbcf-fbc1-45b9-ae68-a664a806c89c
     type: CatalogRecord
     title: Samu Lang
-    listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/c35706b8-089c-4b5c-9c47-d77bb60a9b61
 
   - id: https://w3id.org/lws/6579e486-bebd-41e8-abcf-2721921bd2d4
     type: CatalogRecord
     title: Linked Web Storage Protocol 1.0
-    listingDate: 2026-12-18
     primaryTopic: https://www.w3.org/TR/lws10-core/
 
   - id: https://w3id.org/lws/2a4bef1f-de05-45b6-aef6-9e51f89f3488
     type: CatalogRecord
     title: Linked Web Storage Vocabulary
-    listingDate: 2026-12-18
     primaryTopic: https://www.w3.org/TR/lws10-vocab/
 
   - id: https://w3id.org/lws/a5d4946b-3496-4257-9cfd-ea3001080f2b
     type: CatalogRecord
     title: Linked Web Storage OAuth Profile 1.0
-    listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/b93c06f9-3204-43d4-96ab-5fb07eecaac8
 
   - id: https://w3id.org/lws/bb40d801-ee99-41cd-9aaa-bb3377f5df8c
     type: CatalogRecord
     title: Linked Web Storage Access Requests and Grants 1.0
-    listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/d6bfd314-9aa2-468b-a47d-093b9862775b
 
   - id: https://w3id.org/lws/4408f923-73e3-42ea-8524-dc99cc242bd0
     type: CatalogRecord
     title: Linked Web Storage ODRL Access Profile 1.0
-    listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/8454c045-480b-49e7-a096-f1eadf62c148
 
   - id: https://w3id.org/lws/44d04222-9195-48be-8a85-1da7a72b2048
     type: CatalogRecord
     title: "LWS 1.0 Authentication Suite: OpenID Connect"
-    listingDate: 2026-12-18
     primaryTopic: https://www.w3.org/TR/lws10-authn-openid/
 
   - id: https://w3id.org/lws/26064bc7-2adf-46fa-a51f-9d6c390b6051
     type: CatalogRecord
     title: "LWS 1.0 Authentication Suite: SAML 2.0"
-    listingDate: 2026-12-18
     primaryTopic: https://www.w3.org/TR/lws10-authn-saml/
 
   - id: https://w3id.org/lws/a5c1eee5-9120-49b7-856e-2711777b4d42
     type: CatalogRecord
     title: "LWS 1.0 Authentication Suite: Self-signed Identity using Controlled Identifiers"
-    listingDate: 2026-12-18
     primaryTopic: https://www.w3.org/TR/lws10-authn-ssi-cid/
 
   - id: https://w3id.org/lws/76be4fa8-8af0-451f-b8b1-d1dce36208dc
     type: CatalogRecord
     title: "LWS 1.0 Notification Suite: Webhooks"
-    listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/b7afcbee-64e1-4c44-90ab-d2b6b05377d2
 
   - id: https://w3id.org/lws/629633dd-1a3b-4ef2-8685-4559a9e25589
     type: CatalogRecord
     title: LWS Search and Type Index Services
-    listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/84094b17-b4b7-4a26-b5c6-f303555ced36
 
   - id: https://w3id.org/lws/95d4e15a-a558-4868-b282-95664fe58d83
     type: CatalogRecord
     title: Java
-    listingDate: 2026-12-18
     primaryTopic: http://www.wikidata.org/entity/Q251
 
   - id: https://w3id.org/lws/bd12bf27-d200-46c7-b18c-13f96146743f
     type: CatalogRecord
     title: JavaScript
-    listingDate: 2026-12-18
     primaryTopic: http://www.wikidata.org/entity/Q2005
 
   - id: https://w3id.org/lws/18cf092a-2b7d-4e58-be7e-5b363f96af8a
     type: CatalogRecord
     title: Rust
-    listingDate: 2026-12-18
     primaryTopic: http://www.wikidata.org/entity/Q575650
 
   - id: https://w3id.org/lws/398283d9-be91-4d05-b4a9-328e2b861385
     type: CatalogRecord
     title: Python
-    listingDate: 2026-12-18
     primaryTopic: http://www.wikidata.org/entity/Q28865
 
   - id: https://w3id.org/lws/e55c224b-e806-441b-a09e-25e66b7cdb4b
     type: CatalogRecord
     title: TypeScript
-    listingDate: 2026-12-18
     primaryTopic: http://www.wikidata.org/entity/Q978185
 
   - id: https://w3id.org/lws/261eeadb-5486-4632-b86f-7f3203230e44
     type: CatalogRecord
     title: "C++"
-    listingDate: 2026-12-18
     primaryTopic: http://www.wikidata.org/entity/Q2407
 
   - id: https://w3id.org/lws/f917e16b-bbcb-42c4-9ac4-b0c86f97e3ba
     type: CatalogRecord
     title: Go
-    listingDate: 2026-12-18
     primaryTopic: http://www.wikidata.org/entity/Q37227
 
   - id: https://w3id.org/lws/ee2dc53f-552f-4206-b50e-5a8c4f69875b
     type: CatalogRecord
     title: "C#"
-    listingDate: 2026-12-18
     primaryTopic: http://www.wikidata.org/entity/Q2370
 
 specifications:
@@ -293,56 +261,48 @@ specifications:
 
 languages:
   - id: http://www.wikidata.org/entity/Q251
-    type: [ProgrammingLanguage, WikibaseItem]
+    type: ProgrammingLanguage
     title: Java
     description: object-oriented programming language
-    instanceOf: http://www.wikidata.org/entity/Q9143
 
   - id: http://www.wikidata.org/entity/Q2005
-    type: [ProgrammingLanguage, WikibaseItem]
+    type: ProgrammingLanguage
     title: JavaScript
     description: high-level programming language
-    instanceOf: http://www.wikidata.org/entity/Q9143
 
   - id: http://www.wikidata.org/entity/Q575650
-    type: [ProgrammingLanguage, WikibaseItem]
+    type: ProgrammingLanguage
     title: Rust
     description: memory-safe programming language without garbage collection
-    instanceOf: http://www.wikidata.org/entity/Q9143
 
   - id: http://www.wikidata.org/entity/Q28865
-    type: [ProgrammingLanguage, WikibaseItem]
+    type: ProgrammingLanguage
     title: Python
     description: general-purpose programming language
-    instanceOf: http://www.wikidata.org/entity/Q9143
 
   - id: http://www.wikidata.org/entity/Q978185
-    type: [ProgrammingLanguage, WikibaseItem]
+    type: ProgrammingLanguage
     title: TypeScript
     description: programming language, superset of JavaScript that compiles to JavaScript
-    instanceOf: http://www.wikidata.org/entity/Q9143
 
   - id: http://www.wikidata.org/entity/Q2407
-    type: [ProgrammingLanguage, WikibaseItem]
+    type: ProgrammingLanguage
     title: "C++"
     description: general-purpose programming language
-    instanceOf: http://www.wikidata.org/entity/Q9143
 
   - id: http://www.wikidata.org/entity/Q37227
-    type: [ProgrammingLanguage, WikibaseItem]
+    type: ProgrammingLanguage
     title: Go
     description: programming language developed by Google and the open-source community
-    instanceOf: http://www.wikidata.org/entity/Q9143
 
   - id: http://www.wikidata.org/entity/Q2370
-    type: [ProgrammingLanguage, WikibaseItem]
+    type: ProgrammingLanguage
     title: "C#"
     description: multi-paradigm (object-oriented) programming language
-    instanceOf: http://www.wikidata.org/entity/Q9143
 
 implementations:
   - id: https://w3id.org/lws/3a13401c-63a8-4009-8874-854380f3c494
-    type: Implementation
+    type: Software
     title: lws-server
     repository: https://github.com/ebremer/lws-server
     language: [http://www.wikidata.org/entity/Q251]
@@ -352,7 +312,7 @@ implementations:
     server: applicable
 
   - id: https://w3id.org/lws/876b15c6-7cf8-4c36-893c-b78ba872ab83
-    type: Implementation
+    type: Software
     title: lws-authn
     repository: https://github.com/ebremer/lws-authn
     language: [http://www.wikidata.org/entity/Q251]
@@ -362,7 +322,7 @@ implementations:
     server: applicable
 
   - id: https://w3id.org/lws/e65d96d9-ddd3-4547-bafd-cb60fe454f84
-    type: Implementation
+    type: Software
     title: Halcyon
     repository: https://github.com/halcyon-project/Halcyon
     language:
@@ -374,7 +334,7 @@ implementations:
     server: applicable
 
   - id: https://w3id.org/lws/7df971cf-2196-41a4-9976-d8353aa779e8
-    type: Implementation
+    type: Software
     title: sparq
     repository: https://sparq.jeswr.org/
     language:
@@ -387,7 +347,7 @@ implementations:
     server: applicable
 
   - id: https://w3id.org/lws/c666abf5-e462-4ede-81b4-92345589fa52
-    type: Implementation
+    type: Software
     title: Community Solid Server
     repository: https://communitysolidserver.github.io/CommunitySolidServer/
     language: [http://www.wikidata.org/entity/Q978185]
@@ -397,7 +357,7 @@ implementations:
     server: applicable
 
   - id: https://w3id.org/lws/0fe10493-9807-44f5-9fec-e58db01b006e
-    type: Implementation
+    type: Software
     title: sai-js
     description: sai-js server is implemented as custom components for Community Solid Server.
     repository: https://sai.js.org
@@ -408,7 +368,7 @@ implementations:
     server: partial
 
   - id: https://w3id.org/lws/73c28e3d-e4be-4f23-9853-10f88d034600
-    type: Implementation
+    type: Software
     title: lws-client
     repository: https://github.com/ebremer/lws-client
     language:
@@ -425,7 +385,7 @@ implementations:
     server: not_applicable
 
   - id: https://w3id.org/lws/bafc52a3-0813-4083-a78e-c69c3b46a63c
-    type: Implementation
+    type: Software
     title: Hypersona
     repository: https://hypersona.org
     language: [http://www.wikidata.org/entity/Q251]
@@ -435,7 +395,7 @@ implementations:
     server: applicable
 
   - id: https://w3id.org/lws/7c2d8620-fc2a-4e3e-9567-9923718e0810
-    type: Implementation
+    type: Software
     title: LWS.net
     repository: https://github.com/lws-contrib/LWS.net
     language:

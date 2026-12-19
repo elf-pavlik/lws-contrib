@@ -27,10 +27,8 @@ const PREFIXES = {
   foaf: 'http://xmlns.com/foaf/0.1/',
   lws: 'https://w3id.org/lws/vocab/',
   schema: 'http://schema.org/',
+  sd: 'https://w3id.org/okn/o/sd#',
   wd: 'http://www.wikidata.org/entity/',
-  wdt: 'http://www.wikidata.org/prop/direct/',
-  wikibase: 'http://wikiba.se/ontology#',
-  xsd: 'http://www.w3.org/2001/XMLSchema#',
 };
 
 const APPLICABILITY = {
@@ -97,10 +95,6 @@ function contacts(value, byId, recordByTopic) {
       return record ? link(label, `/${slugOf(record)}`) : cell(label);
     })
     .join(', ');
-}
-
-function rdfLinks(slug) {
-  return `RDF representations: ${link('JSON-LD', `/rdf/${slug}.jsonld`)} · ${link('Turtle', `/rdf/${slug}.ttl`)}`;
 }
 
 function fieldTable(rows) {
@@ -191,30 +185,66 @@ function recordDocument(record) {
   return { '@context': context, '@graph': nodes };
 }
 
-function profilesList(person) {
-  return asList(person.profiles)
-    .map((profile) => {
-      const url = typeof profile === 'string' ? profile : profile?.id;
-      const title = (typeof profile === 'object' && profile.title) || url;
-      return url ? link(title, url) : cell(title);
-    })
-    .join(', ') || '—';
+const GITHUB_ICON =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:inline-block;flex:none"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg>';
+
+const ORCID_ICON =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="#A6CE39" aria-hidden="true" style="display:inline-block;flex:none"><path d="M12 0C5.372 0 0 5.372 0 12s5.372 12 12 12 12-5.372 12-12S18.628 0 12 0zM7.369 4.378c.525 0 .947.431.947.947s-.422.947-.947.947a.95.95 0 0 1-.947-.947c0-.525.422-.947.947-.947zm-.722 3.038h1.444v10.041H6.647V7.416zm3.562 0h3.9c3.712 0 5.344 2.653 5.344 5.025 0 2.578-2.016 5.025-5.325 5.025h-3.919V7.416zm1.444 1.303v7.444h2.297c3.272 0 4.022-2.484 4.022-3.722 0-2.016-1.284-3.722-4.097-3.722h-2.222z"/></svg>';
+
+const escapeHtml = (value) =>
+  String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+function iconLink(url, label, icon) {
+  return `<a href="${escapeHtml(url)}" style="display:inline-flex;align-items:center;gap:0.25em;white-space:nowrap;vertical-align:middle">${icon}<span>${escapeHtml(label)}</span></a>`;
+}
+
+function profileItems(person) {
+  return asList(person.profiles).map((profile) => {
+    const url = typeof profile === 'string' ? profile : profile?.id;
+    const title = (typeof profile === 'object' && profile.title) || url;
+    if (!url) return cell(title);
+    let parsed;
+    try {
+      parsed = new URL(url);
+    } catch {
+      return link(title, url);
+    }
+    const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+    if (host === 'github.com') {
+      const username = parsed.pathname.split('/').filter(Boolean)[0];
+      const label = username ? `@${decodeURIComponent(username)}` : title;
+      return iconLink(url, label, GITHUB_ICON);
+    }
+    if (host === 'orcid.org') {
+      return iconLink(url, title, ORCID_ICON);
+    }
+    return link(title, url);
+  });
+}
+
+function implementationItems(list, recordByTopic) {
+  return (list ?? []).map((implementation) => {
+    const record = recordByTopic.get(implementation.id);
+    return record
+      ? link(implementation.title, `/${slugOf(record)}`)
+      : cell(implementation.title);
+  });
 }
 
 function implementationLinks(list, recordByTopic) {
-  if (!list?.length) return '—';
-  return list
-    .map((implementation) => {
-      const record = recordByTopic.get(implementation.id);
-      return record
-        ? link(implementation.title, `/${slugOf(record)}`)
-        : cell(implementation.title);
-    })
-    .join(', ');
+  const items = implementationItems(list, recordByTopic);
+  return items.length ? items.join(', ') : '—';
+}
+
+function bulletList(items) {
+  return items.length ? items.map((item) => `- ${item}`).join('\n') : '—';
 }
 
 function recordPage(record, topic, byId, recordByTopic) {
-  const slug = slugOf(record);
   if (hasType(topic, 'ProgrammingLanguage')) {
     const rows = [
       ['Wikidata', link(slugOf(topic), topic.id)],
@@ -222,22 +252,18 @@ function recordPage(record, topic, byId, recordByTopic) {
     if (topic.description || record.description) {
       rows.push(['Description', cell(record.description || topic.description)]);
     }
-    if (topic.instanceOf) {
-      rows.push(['Instance of', link('programming language (Q9143)', topic.instanceOf)]);
-    }
-    rows.push([
-      'Implementations',
-      implementationLinks(implementationsByLanguage.get(topic.id), recordByTopic),
-    ]);
-    if (record.listingDate) rows.push(['Listed', cell(record.listingDate)]);
     return `---
 title: ${yamlString(record.title)}
 ${canonicalHead(record.id)}
 ---
 
+<em>Programming Language</em>
+
 ${fieldTable(rows)}
 
-${rdfLinks(slug)}
+## Software
+
+${bulletList(implementationItems(implementationsByLanguage.get(topic.id), recordByTopic))}
 `;
   }
   if (hasType(topic, 'Specification')) {
@@ -254,42 +280,35 @@ ${rdfLinks(slug)}
     if (topic.description || record.description) {
       rows.push(['Description', cell(record.description || topic.description)]);
     }
-    if (record.listingDate) rows.push(['Listed', cell(record.listingDate)]);
     return `---
 title: ${yamlString(record.title)}
 ${canonicalHead(record.id)}
 ---
 
-${fieldTable(rows)}
+<em>Specification</em>
 
-${rdfLinks(slug)}
+${fieldTable(rows)}
 `;
   }
   if (hasType(topic, 'Person')) {
-    const rows = [
-      ['Name', cell(topic.name || record.title)],
-      ['Profiles', profilesList(topic)],
-      [
-        'Implementations',
-        implementationLinks(implementationsByPerson.get(topic.id), recordByTopic),
-      ],
-    ];
-    if (record.listingDate) rows.push(['Listed', cell(record.listingDate)]);
+    const name = topic.name || record.title;
     return `---
-title: ${yamlString(record.title)}
+title: ${yamlString(name)}
 ${canonicalHead(record.id)}
 ---
 
-${fieldTable(rows)}
+<em>Person</em>
 
-${rdfLinks(slug)}
+## Profiles
+
+${bulletList(profileItems(topic))}
+
+## Software
+
+${bulletList(implementationItems(implementationsByPerson.get(topic.id), recordByTopic))}
 `;
   }
-  const implementationRecord = topic ? recordByTopic.get(topic.id) : null;
   const rows = [
-    ['Implementation', topic
-      ? implementationRecord ? link(topic.title, `/${slugOf(implementationRecord)}`) : cell(topic.title)
-      : '—'],
     ['Repository', topic?.repository ? link(topic.repository, topic.repository) : '—'],
   ];
   if (topic?.description || record.description) {
@@ -302,15 +321,14 @@ ${rdfLinks(slug)}
     ['Client', applicability(topic?.client, true)],
     ['Server', applicability(topic?.server, true)],
   );
-  if (record.listingDate) rows.push(['Listed', cell(record.listingDate)]);
   return `---
 title: ${yamlString(record.title)}
 ${canonicalHead(record.id)}
 ---
 
-${fieldTable(rows)}
+<em>Software</em>
 
-${rdfLinks(slug)}
+${fieldTable(rows)}
 `;
 }
 
@@ -399,7 +417,7 @@ hero:
 
 ${description}
 
-## Implementations
+## Software
 
 | Name | Repository | Language | License | Client | Server |
 | --- | --- | --- | --- | --- | --- |
@@ -419,7 +437,7 @@ ${languageRows}
 | --- | --- |
 ${specificationRows}
 
-Machine-readable representations: ${link('JSON-LD', '/rdf/graph.jsonld')} · ${link('Turtle', '/rdf/graph.ttl')}. Both are also available through content negotiation on this page (\`Accept: application/ld+json\` or \`Accept: text/turtle\`).
+Machine-readable representations are available through content negotiation on this page (\`Accept: application/ld+json\` or \`Accept: text/turtle\`).
 `;
 writeFileSync(join(DOCS, 'index.md'), indexPage);
 

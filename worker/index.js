@@ -2,9 +2,11 @@
 //
 // HTML comes from the Astro build, bound as the ASSETS static-assets binding
 // (see wrangler.toml, which sets run_worker_first = true so every request
-// reaches this script). HTML and RDF are negotiated for / and each record slug:
+// reaches this script). HTML and RDF are negotiated for / and each record slug
+// through the Accept header, serving internal RDF assets from /rdf/:
 //   /                          -> /rdf/graph.{jsonld,ttl}
 //   /<record-slug>             -> /rdf/<record-slug>.{jsonld,ttl}
+// The /rdf/ assets are not public routes; direct requests return 404.
 // Canonical URLs are https://w3id.org/lws/<record-uuid>, 303-redirected here by
 // w3id. Topic IDs (implementations, specifications, languages, persons)
 // 303-redirect to their catalog record (worker/redirects.js).
@@ -88,17 +90,12 @@ function appendVary(headers, value) {
 }
 
 function addLink(headers, pathname) {
-  const jsonld = rdfCandidate(pathname, RDF_TYPES.jsonld.ext);
-  const ttl = rdfCandidate(pathname, RDF_TYPES.turtle.ext);
-  const links = [];
-  if (pathname === '/') links.push('<https://w3id.org/lws/>; rel="canonical"');
-  else if (ttl) {
-    const clean = pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '');
-    links.push(`<https://w3id.org/lws${clean}>; rel="canonical"`);
+  if (pathname === '/') {
+    headers.set('Link', '<https://w3id.org/lws/>; rel="canonical"');
+    return;
   }
-  if (ttl) links.push(`<${ttl}>; rel="alternate"; type="text/turtle"`);
-  if (jsonld) links.push(`<${jsonld}>; rel="alternate"; type="application/ld+json"`);
-  if (links.length) headers.set('Link', links.join(', '));
+  const clean = pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '');
+  if (clean) headers.set('Link', `<https://w3id.org/lws${clean}>; rel="canonical"`);
 }
 
 async function fetchAsset(request, env, pathname, contentType) {
@@ -130,6 +127,16 @@ export default {
 
     const url = new URL(request.url);
     const pathname = url.pathname;
+
+    if (pathname === '/rdf' || pathname.startsWith('/rdf/')) {
+      return new Response(request.method === 'HEAD' ? null : 'Not Found\n', {
+        status: 404,
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          Vary: 'Accept',
+        },
+      });
+    }
 
     const cleanPath = pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '');
     const slug = cleanPath.startsWith('/') ? cleanPath.slice(1) : cleanPath;

@@ -5,21 +5,18 @@
     "dcterms": "http://purl.org/dc/terms/",
     "foaf": "http://xmlns.com/foaf/0.1/",
     "schema": "http://schema.org/",
-    "xsd": "http://www.w3.org/2001/XMLSchema#",
     "lws": "https://w3id.org/lws/vocab/",
+    "sd": "https://w3id.org/okn/o/sd#",
     "wd": "http://www.wikidata.org/entity/",
-    "wdt": "http://www.wikidata.org/prop/direct/",
-    "wikibase": "http://wikiba.se/ontology#",
     "id": "@id",
     "type": "@type",
     "title": "schema:name",
     "name": "schema:name",
     "description": "schema:description",
     "CatalogRecord": "dcat:CatalogRecord",
-    "Implementation": "schema:SoftwareSourceCode",
+    "Software": "sd:Software",
     "Specification": "dcterms:Standard",
     "ProgrammingLanguage": "schema:ComputerLanguage",
-    "WikibaseItem": "wikibase:Item",
     "Person": "schema:Person",
     "Organization": "schema:Organization",
     "Profile": "as:Profile",
@@ -27,20 +24,12 @@
       "@id": "foaf:primaryTopic",
       "@type": "@id"
     },
-    "listingDate": {
-      "@id": "dcterms:issued",
-      "@type": "xsd:date"
-    },
     "repository": {
       "@id": "schema:codeRepository",
       "@type": "@id"
     },
     "editorDraft": {
       "@id": "schema:url",
-      "@type": "@id"
-    },
-    "instanceOf": {
-      "@id": "wdt:P31",
       "@type": "@id"
     },
     "language": {
