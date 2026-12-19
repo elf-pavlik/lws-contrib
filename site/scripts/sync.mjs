@@ -1,9 +1,9 @@
 // Build the RDF representations and Starlight pages from catalog.yaml.
 //
 // catalog.yaml is parsed to JSON-LD using catalog.context.jsonld. The Starlight
-// page at / lists implementations and specifications; catalog records get pages
-// at /<slug>, while topic IDs (implementations, specifications, persons)
-// 303-redirect to their catalog record.
+// page at / lists implementations, specifications, and programming languages;
+// catalog records get pages at /<slug>, while topic IDs (implementations,
+// specifications, languages, persons) 303-redirect to their catalog record.
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +27,9 @@ const PREFIXES = {
   foaf: 'http://xmlns.com/foaf/0.1/',
   lws: 'https://w3id.org/lws/vocab/',
   schema: 'http://schema.org/',
+  wd: 'http://www.wikidata.org/entity/',
+  wdt: 'http://www.wikidata.org/prop/direct/',
+  wikibase: 'http://wikiba.se/ontology#',
   xsd: 'http://www.w3.org/2001/XMLSchema#',
 };
 
@@ -40,6 +43,7 @@ const asList = (value) => {
   if (value == null) return [];
   return Array.isArray(value) ? value : [value];
 };
+const hasType = (node, type) => asList(node?.type).includes(type);
 
 const cell = (value) => String(value ?? '—').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
 const link = (label, href) => `[${cell(label)}](${href})`;
@@ -65,9 +69,19 @@ function applicability(value, long = false) {
   return long ? `${entry.symbol} ${entry.label}` : entry.symbol;
 }
 
-function languages(implementation) {
-  const list = asList(implementation.language);
-  return list.length ? list.map(cell).join(', ') : '—';
+function languagesOf(value, byId, recordByTopic) {
+  const list = asList(value).map((language) =>
+    typeof language === 'string' ? (byId.get(language) ?? { id: language }) : language,
+  );
+  if (!list.length) return '—';
+  return list
+    .map((language) => {
+      if (typeof language === 'string') return cell(language);
+      const label = language.title || language.name || language.id || 'language';
+      const record = language.id ? recordByTopic.get(language.id) : null;
+      return record ? link(label, `/${slugOf(record)}`) : cell(label);
+    })
+    .join(', ');
 }
 
 function contacts(value, byId, recordByTopic) {
@@ -115,7 +129,8 @@ const records = data.records ?? [];
 const implementations = data.implementations ?? [];
 const persons = data.persons ?? [];
 const specifications = data.specifications ?? [];
-const allNodes = [...records, ...implementations, ...persons, ...specifications];
+const languages = data.languages ?? [];
+const allNodes = [...records, ...implementations, ...persons, ...specifications, ...languages];
 const byId = new Map(allNodes.map((node) => [node.id, node]));
 
 const topicOf = (record) =>
@@ -142,6 +157,9 @@ function recordDocument(record) {
     for (const contact of asList(topic.contact)) {
       add(typeof contact === 'string' ? byId.get(contact) : contact);
     }
+    for (const language of asList(topic.language)) {
+      add(typeof language === 'string' ? byId.get(language) : language);
+    }
     add(typeof topic.publisher === 'string' ? byId.get(topic.publisher) : topic.publisher);
   }
   return { '@context': context, '@graph': nodes };
@@ -159,7 +177,28 @@ function profilesList(person) {
 
 function recordPage(record, topic, byId, recordByTopic) {
   const slug = slugOf(record);
-  if (topic?.type === 'Specification') {
+  if (hasType(topic, 'ProgrammingLanguage')) {
+    const rows = [
+      ['Wikidata', link(slugOf(topic), topic.id)],
+    ];
+    if (topic.description || record.description) {
+      rows.push(['Description', cell(record.description || topic.description)]);
+    }
+    if (topic.instanceOf) {
+      rows.push(['Instance of', link('programming language (Q9143)', topic.instanceOf)]);
+    }
+    if (record.listingDate) rows.push(['Listed', cell(record.listingDate)]);
+    return `---
+title: ${yamlString(record.title)}
+${canonicalHead(record.id)}
+---
+
+${fieldTable(rows)}
+
+${rdfLinks(slug)}
+`;
+  }
+  if (hasType(topic, 'Specification')) {
     const localPrefix = data.base_iri || 'https://w3id.org/lws/';
     const specTitle = topic.title || record.title;
     const specHref =
@@ -184,7 +223,7 @@ ${fieldTable(rows)}
 ${rdfLinks(slug)}
 `;
   }
-  if (topic?.type === 'Person') {
+  if (hasType(topic, 'Person')) {
     const rows = [
       ['Name', cell(topic.name || record.title)],
       ['Profiles', profilesList(topic)],
@@ -211,7 +250,7 @@ ${rdfLinks(slug)}
     rows.push(['Description', cell(record.description || topic.description)]);
   }
   rows.push(
-    ['Language', languages(topic ?? {})],
+    ['Language', languagesOf(topic?.language, byId, recordByTopic)],
     ['Contact', contacts(topic?.contact, byId, recordByTopic)],
     ['License', cell(topic?.license || '—')],
     ['Client', applicability(topic?.client, true)],
@@ -274,12 +313,22 @@ const tableRows = implementations
     const cells = [
       record ? link(implementation.title, `/${slugOf(record)}`) : cell(implementation.title),
       implementation.repository ? link(implementation.repository, implementation.repository) : '—',
-      languages(implementation),
+      languagesOf(implementation.language, byId, recordByTopic),
       cell(implementation.license || '—'),
       applicability(implementation.client),
       applicability(implementation.server),
     ];
     return `| ${cells.join(' | ')} |`;
+  })
+  .join('\n');
+
+const languageRows = languages
+  .map((language) => {
+    const record = recordByTopic.get(language.id);
+    const name = record
+      ? link(language.title, `/${slugOf(record)}`)
+      : cell(language.title);
+    return `| ${name} | ${cell(language.description || '—')} |`;
   })
   .join('\n');
 
@@ -312,6 +361,12 @@ ${tableRows}
 
 ● Applicable · ◐ Partially Applicable · ○ Not Applicable
 
+## Programming Languages
+
+| Language | Description |
+| --- | --- |
+${languageRows}
+
 ## Specifications
 
 | Specification | Description |
@@ -322,4 +377,4 @@ Machine-readable representations: ${link('JSON-LD', '/rdf/graph.jsonld')} · ${l
 `;
 writeFileSync(join(DOCS, 'index.md'), indexPage);
 
-console.log(`sync: ${implementations.length} implementations, ${specifications.length} specifications, ${records.length} records, ${persons.length} persons → RDF + HTML pages`);
+console.log(`sync: ${implementations.length} implementations, ${specifications.length} specifications, ${languages.length} languages, ${records.length} records, ${persons.length} persons → RDF + HTML pages`);

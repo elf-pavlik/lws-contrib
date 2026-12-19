@@ -6,8 +6,8 @@
 //   /                          -> /rdf/graph.{jsonld,ttl}
 //   /<record-slug>             -> /rdf/<record-slug>.{jsonld,ttl}
 // Canonical URLs are https://w3id.org/lws/<record-uuid>, 303-redirected here by
-// w3id. Topic IDs (implementations, specifications, persons) 303-redirect to
-// their catalog record (worker/redirects.js).
+// w3id. Topic IDs (implementations, specifications, languages, persons)
+// 303-redirect to their catalog record (worker/redirects.js).
 import topicRedirects from './redirects.js';
 
 const RDF_TYPES = {

@@ -147,6 +147,54 @@ records:
     listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/84094b17-b4b7-4a26-b5c6-f303555ced36
 
+  - id: https://w3id.org/lws/95d4e15a-a558-4868-b282-95664fe58d83
+    type: CatalogRecord
+    title: Java
+    listingDate: 2026-12-18
+    primaryTopic: http://www.wikidata.org/entity/Q251
+
+  - id: https://w3id.org/lws/bd12bf27-d200-46c7-b18c-13f96146743f
+    type: CatalogRecord
+    title: JavaScript
+    listingDate: 2026-12-18
+    primaryTopic: http://www.wikidata.org/entity/Q2005
+
+  - id: https://w3id.org/lws/18cf092a-2b7d-4e58-be7e-5b363f96af8a
+    type: CatalogRecord
+    title: Rust
+    listingDate: 2026-12-18
+    primaryTopic: http://www.wikidata.org/entity/Q575650
+
+  - id: https://w3id.org/lws/398283d9-be91-4d05-b4a9-328e2b861385
+    type: CatalogRecord
+    title: Python
+    listingDate: 2026-12-18
+    primaryTopic: http://www.wikidata.org/entity/Q28865
+
+  - id: https://w3id.org/lws/e55c224b-e806-441b-a09e-25e66b7cdb4b
+    type: CatalogRecord
+    title: TypeScript
+    listingDate: 2026-12-18
+    primaryTopic: http://www.wikidata.org/entity/Q978185
+
+  - id: https://w3id.org/lws/261eeadb-5486-4632-b86f-7f3203230e44
+    type: CatalogRecord
+    title: "C++"
+    listingDate: 2026-12-18
+    primaryTopic: http://www.wikidata.org/entity/Q2407
+
+  - id: https://w3id.org/lws/f917e16b-bbcb-42c4-9ac4-b0c86f97e3ba
+    type: CatalogRecord
+    title: Go
+    listingDate: 2026-12-18
+    primaryTopic: http://www.wikidata.org/entity/Q37227
+
+  - id: https://w3id.org/lws/ee2dc53f-552f-4206-b50e-5a8c4f69875b
+    type: CatalogRecord
+    title: "C#"
+    listingDate: 2026-12-18
+    primaryTopic: http://www.wikidata.org/entity/Q2370
+
 specifications:
   - id: https://www.w3.org/TR/lws10-core/
     type: Specification
@@ -243,12 +291,61 @@ specifications:
       responses client-specific. Both services are discoverable via the storage
       description resource.
 
+languages:
+  - id: http://www.wikidata.org/entity/Q251
+    type: [ProgrammingLanguage, WikibaseItem]
+    title: Java
+    description: object-oriented programming language
+    instanceOf: http://www.wikidata.org/entity/Q9143
+
+  - id: http://www.wikidata.org/entity/Q2005
+    type: [ProgrammingLanguage, WikibaseItem]
+    title: JavaScript
+    description: high-level programming language
+    instanceOf: http://www.wikidata.org/entity/Q9143
+
+  - id: http://www.wikidata.org/entity/Q575650
+    type: [ProgrammingLanguage, WikibaseItem]
+    title: Rust
+    description: memory-safe programming language without garbage collection
+    instanceOf: http://www.wikidata.org/entity/Q9143
+
+  - id: http://www.wikidata.org/entity/Q28865
+    type: [ProgrammingLanguage, WikibaseItem]
+    title: Python
+    description: general-purpose programming language
+    instanceOf: http://www.wikidata.org/entity/Q9143
+
+  - id: http://www.wikidata.org/entity/Q978185
+    type: [ProgrammingLanguage, WikibaseItem]
+    title: TypeScript
+    description: programming language, superset of JavaScript that compiles to JavaScript
+    instanceOf: http://www.wikidata.org/entity/Q9143
+
+  - id: http://www.wikidata.org/entity/Q2407
+    type: [ProgrammingLanguage, WikibaseItem]
+    title: "C++"
+    description: general-purpose programming language
+    instanceOf: http://www.wikidata.org/entity/Q9143
+
+  - id: http://www.wikidata.org/entity/Q37227
+    type: [ProgrammingLanguage, WikibaseItem]
+    title: Go
+    description: programming language developed by Google and the open-source community
+    instanceOf: http://www.wikidata.org/entity/Q9143
+
+  - id: http://www.wikidata.org/entity/Q2370
+    type: [ProgrammingLanguage, WikibaseItem]
+    title: "C#"
+    description: multi-paradigm (object-oriented) programming language
+    instanceOf: http://www.wikidata.org/entity/Q9143
+
 implementations:
   - id: https://w3id.org/lws/3a13401c-63a8-4009-8874-854380f3c494
     type: Implementation
     title: lws-server
     repository: https://github.com/ebremer/lws-server
-    language: [Java]
+    language: [http://www.wikidata.org/entity/Q251]
     contact: https://w3id.org/lws/a7fa5d3b-4185-4d78-8a8c-46c5fd87f06b
     license: Apache License 2.0
     client: not_applicable
@@ -258,7 +355,7 @@ implementations:
     type: Implementation
     title: lws-authn
     repository: https://github.com/ebremer/lws-authn
-    language: [Java]
+    language: [http://www.wikidata.org/entity/Q251]
     contact: https://w3id.org/lws/a7fa5d3b-4185-4d78-8a8c-46c5fd87f06b
     license: Apache License 2.0
     client: not_applicable
@@ -268,7 +365,9 @@ implementations:
     type: Implementation
     title: Halcyon
     repository: https://github.com/halcyon-project/Halcyon
-    language: [Java, JavaScript]
+    language:
+      - http://www.wikidata.org/entity/Q251
+      - http://www.wikidata.org/entity/Q2005
     contact: https://w3id.org/lws/a7fa5d3b-4185-4d78-8a8c-46c5fd87f06b
     license: Apache License 2.0
     client: not_applicable
@@ -278,7 +377,10 @@ implementations:
     type: Implementation
     title: sparq
     repository: https://sparq.jeswr.org/
-    language: [Rust, Python, TypeScript]
+    language:
+      - http://www.wikidata.org/entity/Q575650
+      - http://www.wikidata.org/entity/Q28865
+      - http://www.wikidata.org/entity/Q978185
     contact: https://w3id.org/lws/6ddabc50-ecd5-4d0b-b01d-f1fa8b364c1a
     license: MIT
     client: not_applicable
@@ -288,7 +390,7 @@ implementations:
     type: Implementation
     title: Community Solid Server
     repository: https://communitysolidserver.github.io/CommunitySolidServer/
-    language: [TypeScript]
+    language: [http://www.wikidata.org/entity/Q978185]
     contact: https://w3id.org/lws/6ddabc50-ecd5-4d0b-b01d-f1fa8b364c1a
     license: MIT
     client: not_applicable
@@ -299,7 +401,7 @@ implementations:
     title: sai-js
     description: sai-js server is implemented as custom components for Community Solid Server.
     repository: https://sai.js.org
-    language: [TypeScript]
+    language: [http://www.wikidata.org/entity/Q978185]
     contact: https://w3id.org/lws/65665de1-d321-498e-9d0c-717095835e47
     license: MIT
     client: applicable
@@ -309,7 +411,14 @@ implementations:
     type: Implementation
     title: lws-client
     repository: https://github.com/ebremer/lws-client
-    language: [Java, JavaScript/TypeScript, C++, Rust, Go, Python]
+    language:
+      - http://www.wikidata.org/entity/Q251
+      - http://www.wikidata.org/entity/Q2005
+      - http://www.wikidata.org/entity/Q978185
+      - http://www.wikidata.org/entity/Q2407
+      - http://www.wikidata.org/entity/Q575650
+      - http://www.wikidata.org/entity/Q37227
+      - http://www.wikidata.org/entity/Q28865
     contact: https://w3id.org/lws/a7fa5d3b-4185-4d78-8a8c-46c5fd87f06b
     license: MIT
     client: applicable
@@ -319,7 +428,7 @@ implementations:
     type: Implementation
     title: Hypersona
     repository: https://hypersona.org
-    language: [Java]
+    language: [http://www.wikidata.org/entity/Q251]
     contact: https://w3id.org/lws/f857d3e3-1d9b-43ac-af0d-1a50a4026e73
     license: Proprietary
     client: not_applicable
@@ -329,7 +438,9 @@ implementations:
     type: Implementation
     title: LWS.net
     repository: https://github.com/lws-contrib/LWS.net
-    language: [C#, TypeScript]
+    language:
+      - http://www.wikidata.org/entity/Q2370
+      - http://www.wikidata.org/entity/Q978185
     contact: https://w3id.org/lws/c35706b8-089c-4b5c-9c47-d77bb60a9b61
     client: not_applicable
     server: applicable
