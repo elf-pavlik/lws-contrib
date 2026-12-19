@@ -19,6 +19,9 @@ export default defineConfig({
     starlight({
       title: 'LWS',
       description: 'Software implementations of the Linked Web Storage protocol.',
+      components: {
+        PageTitle: './src/components/PageTitle.astro',
+      },
       social: [
         {
           icon: 'github',

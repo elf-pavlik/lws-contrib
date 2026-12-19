@@ -1,5 +1,6 @@
 base_iri: https://w3id.org/lws/
-title: LWS Implementations
+title: Linked Web Storage
+subtitle: Contrib
 description: Software implementations of the Linked Web Storage protocol.
 
 records:
@@ -51,12 +52,12 @@ records:
   - id: https://w3id.org/lws/100758a7-9e5a-4960-82c0-4d2142edc555
     type: CatalogRecord
     title: Jesse Wright
-    primaryTopic: https://w3id.org/lws/6ddabc50-ecd5-4d0b-b01d-f1fa8b364c1a
+    primaryTopic: https://jeswr.org/#me
 
   - id: https://w3id.org/lws/2a661fed-5579-4b67-99a7-4aaa243653d5
     type: CatalogRecord
     title: elf Pavlik
-    primaryTopic: https://w3id.org/lws/65665de1-d321-498e-9d0c-717095835e47
+    primaryTopic: https://elf-pavlik.hackers4peace.net
 
   - id: https://w3id.org/lws/72ad789e-7fab-4d19-91f5-01a8e6ecc360
     type: CatalogRecord
@@ -162,6 +163,46 @@ records:
     type: CatalogRecord
     title: "C#"
     primaryTopic: http://www.wikidata.org/entity/Q2370
+
+  - id: https://w3id.org/lws/253daf1a-4ac7-4d14-b539-3aab38d381e5
+    type: CatalogRecord
+    title: Factoidal
+    primaryTopic: https://w3id.org/lws/3de0b17c-be33-4476-91a8-1e2d64bb6d1a
+
+  - id: https://w3id.org/lws/6a002cf7-0406-412a-93b7-42458759cb94
+    type: CatalogRecord
+    title: lwsd
+    primaryTopic: https://w3id.org/lws/562e9da0-454e-4a35-b9f3-f05659e18d91
+
+  - id: https://w3id.org/lws/efb81cc9-7930-4dbd-82c2-5cfb981e4ca9
+    type: CatalogRecord
+    title: lws-drupal
+    primaryTopic: https://w3id.org/lws/0e1ba385-ee61-4c68-9259-452c2d41129b
+
+  - id: https://w3id.org/lws/717c46c6-b700-4dfd-88d6-c7ded5df82b0
+    type: CatalogRecord
+    title: PHP
+    primaryTopic: http://www.wikidata.org/entity/Q59
+
+  - id: https://w3id.org/lws/a1f53bf9-3c63-405e-a532-379fd796f174
+    type: CatalogRecord
+    title: Lean 4
+    primaryTopic: http://www.wikidata.org/entity/Q6509476
+
+  - id: https://w3id.org/lws/cfe54ff3-3089-4856-b49e-dc4e76d05e68
+    type: CatalogRecord
+    title: WebAssembly
+    primaryTopic: http://www.wikidata.org/entity/Q20155677
+
+  - id: https://w3id.org/lws/e5d15af0-d32b-4af5-85a5-a823b73683f6
+    type: CatalogRecord
+    title: Dan Brickley
+    primaryTopic: https://w3id.org/lws/729248df-5a75-425e-b560-f8cae65e6122
+
+  - id: https://w3id.org/lws/e877924a-16b1-41f2-a942-f79d74a560ad
+    type: CatalogRecord
+    title: Melvin Carvalho
+    primaryTopic: https://melvincarvalho.com/#me
 
 specifications:
   - id: https://www.w3.org/TR/lws10-core/
@@ -300,6 +341,21 @@ languages:
     title: "C#"
     description: multi-paradigm (object-oriented) programming language
 
+  - id: http://www.wikidata.org/entity/Q59
+    type: ProgrammingLanguage
+    title: PHP
+    description: scripting language focused on web development
+
+  - id: http://www.wikidata.org/entity/Q6509476
+    type: ProgrammingLanguage
+    title: Lean 4
+    description: software for interactive and automated theorem proving
+
+  - id: http://www.wikidata.org/entity/Q20155677
+    type: ProgrammingLanguage
+    title: WebAssembly
+    description: portable, efficient virtual machine and bytecode format for compiled code on the Web
+
 implementations:
   - id: https://w3id.org/lws/3a13401c-63a8-4009-8874-854380f3c494
     type: Software
@@ -341,7 +397,7 @@ implementations:
       - http://www.wikidata.org/entity/Q575650
       - http://www.wikidata.org/entity/Q28865
       - http://www.wikidata.org/entity/Q978185
-    contact: https://w3id.org/lws/6ddabc50-ecd5-4d0b-b01d-f1fa8b364c1a
+    contact: https://jeswr.org/#me
     license: MIT
     client: not_applicable
     server: applicable
@@ -351,7 +407,7 @@ implementations:
     title: Community Solid Server
     repository: https://communitysolidserver.github.io/CommunitySolidServer/
     language: [http://www.wikidata.org/entity/Q978185]
-    contact: https://w3id.org/lws/6ddabc50-ecd5-4d0b-b01d-f1fa8b364c1a
+    contact: https://jeswr.org/#me
     license: MIT
     client: not_applicable
     server: applicable
@@ -362,7 +418,7 @@ implementations:
     description: sai-js server is implemented as custom components for Community Solid Server.
     repository: https://sai.js.org
     language: [http://www.wikidata.org/entity/Q978185]
-    contact: https://w3id.org/lws/65665de1-d321-498e-9d0c-717095835e47
+    contact: https://elf-pavlik.hackers4peace.net
     license: MIT
     client: applicable
     server: partial
@@ -405,6 +461,41 @@ implementations:
     client: not_applicable
     server: applicable
 
+  - id: https://w3id.org/lws/3de0b17c-be33-4476-91a8-1e2d64bb6d1a
+    type: Software
+    title: Factoidal
+    description: Linked Web Storage client and server implemented in Lean 4 and WebAssembly for Node.js.
+    repository: https://github.com/danbri/factoidal-core
+    language:
+      - http://www.wikidata.org/entity/Q6509476
+      - http://www.wikidata.org/entity/Q20155677
+    contact: https://w3id.org/lws/729248df-5a75-425e-b560-f8cae65e6122
+    license: Apache License 2.0
+    client: applicable
+    server: applicable
+
+  - id: https://w3id.org/lws/562e9da0-454e-4a35-b9f3-f05659e18d91
+    type: Software
+    title: lwsd
+    description: LWS Daemon — W3C Linked Web Storage server (JSS + lws plugin).
+    repository: https://github.com/linkedwebstorage/lwsd
+    language: [http://www.wikidata.org/entity/Q2005]
+    contact: https://melvincarvalho.com/#me
+    license: AGPL-3.0
+    client: not_applicable
+    server: applicable
+
+  - id: https://w3id.org/lws/0e1ba385-ee61-4c68-9259-452c2d41129b
+    type: Software
+    title: lws-drupal
+    description: W3C Linked Web Storage (LWS) 1.0 server for Drupal 11.
+    repository: https://github.com/ebremer/lws-drupal
+    language: [http://www.wikidata.org/entity/Q59]
+    contact: https://w3id.org/lws/a7fa5d3b-4185-4d78-8a8c-46c5fd87f06b
+    license: GPL-2.0-or-later
+    client: not_applicable
+    server: applicable
+
 persons:
   - id: https://w3id.org/lws/a7fa5d3b-4185-4d78-8a8c-46c5fd87f06b
     type: Person
@@ -417,21 +508,18 @@ persons:
         type: Profile
         title: ORCID
 
-  - id: https://w3id.org/lws/6ddabc50-ecd5-4d0b-b01d-f1fa8b364c1a
+  - id: https://jeswr.org/#me
     type: Person
     name: Jesse Wright
     profiles:
       - id: https://github.com/jeswr
         type: Profile
         title: GitHub
-      - id: https://jeswr.org/#me
-        type: Profile
-        title: Website
       - id: https://orcid.org/0000-0002-5771-988X
         type: Profile
         title: ORCID
 
-  - id: https://w3id.org/lws/65665de1-d321-498e-9d0c-717095835e47
+  - id: https://elf-pavlik.hackers4peace.net
     type: Person
     name: elf Pavlik
     profiles:
@@ -462,3 +550,25 @@ persons:
       - id: https://orcid.org/0000-0002-4243-4400
         type: Profile
         title: ORCID
+
+  - id: https://w3id.org/lws/729248df-5a75-425e-b560-f8cae65e6122
+    type: Person
+    name: Dan Brickley
+    profiles:
+      - id: https://github.com/danbri
+        type: Profile
+        title: GitHub
+      - id: https://orcid.org/0000-0002-6450-7041
+        type: Profile
+        title: ORCID
+      - id: https://danbri.org/
+        type: Profile
+        title: Website
+
+  - id: https://melvincarvalho.com/#me
+    type: Person
+    name: Melvin Carvalho
+    profiles:
+      - id: https://github.com/melvincarvalho
+        type: Profile
+        title: GitHub

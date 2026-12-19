@@ -1,0 +1,50 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+
+const { title, externalId } = Astro.locals.starlightRoute.entry.data;
+---
+
+<h1 id="_top">
+  {title}
+  {
+    externalId && (
+      <a
+        class="external-id-link"
+        href={externalId}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Open in new tab"
+        title="Open in new tab"
+      >
+        <Icon name="external" />
+      </a>
+    )
+  }
+</h1>
+
+<style>
+  @layer starlight.core {
+    h1 {
+      margin-top: 1rem;
+      font-size: var(--sl-text-h1);
+      line-height: var(--sl-line-height-headings);
+      font-weight: 600;
+      color: var(--sl-color-white);
+    }
+  }
+
+  .external-id-link {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    margin-inline-start: 0.35em;
+    font-size: 0.55em;
+    color: inherit;
+    opacity: 0.7;
+  }
+
+  .external-id-link:hover,
+  .external-id-link:focus-visible {
+    opacity: 1;
+  }
+</style>

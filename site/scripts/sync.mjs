@@ -46,8 +46,16 @@ const hasType = (node, type) => asList(node?.type).includes(type);
 const cell = (value) => String(value ?? '—').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
 const link = (label, href) => `[${cell(label)}](${href})`;
 const yamlString = (value) => JSON.stringify(String(value).replace(/\s+/g, ' ').trim());
-const slugOf = (node) =>
-  String(typeof node === 'string' ? node : node.id).replace(/\/+$/, '').split('/').pop();
+const slugOf = (node) => {
+  const value = String(typeof node === 'string' ? node : node.id);
+  const cleaned = value.replace(/[?#].*$/, '').replace(/\/+$/, '');
+  if (/^https?:\/\//.test(cleaned)) {
+    const url = new URL(cleaned);
+    const path = url.pathname.replace(/\/+$/, '');
+    return path.split('/').pop() || url.hostname;
+  }
+  return cleaned.split('/').pop();
+};
 
 function canonicalHead(canonicalUrl) {
   return `head:
@@ -59,6 +67,13 @@ function canonicalHead(canonicalUrl) {
     attrs:
       property: og:url
       content: ${yamlString(canonicalUrl)}`;
+}
+
+function externalIdField(topic) {
+  const base = data.base_iri || 'https://w3id.org/lws/';
+  const prefix = base.endsWith('/') ? base : `${base}/`;
+  if (!topic?.id || String(topic.id).startsWith(prefix)) return '';
+  return `externalId: ${yamlString(topic.id)}\n`;
 }
 
 function applicability(value, long = false) {
@@ -245,6 +260,7 @@ function bulletList(items) {
 }
 
 function recordPage(record, topic, byId, recordByTopic) {
+  const externalIdLine = externalIdField(topic);
   if (hasType(topic, 'ProgrammingLanguage')) {
     const rows = [
       ['Wikidata', link(slugOf(topic), topic.id)],
@@ -254,7 +270,7 @@ function recordPage(record, topic, byId, recordByTopic) {
     }
     return `---
 title: ${yamlString(record.title)}
-${canonicalHead(record.id)}
+${externalIdLine}${canonicalHead(record.id)}
 ---
 
 <em>Programming Language</em>
@@ -282,7 +298,7 @@ ${bulletList(implementationItems(implementationsByLanguage.get(topic.id), record
     }
     return `---
 title: ${yamlString(record.title)}
-${canonicalHead(record.id)}
+${externalIdLine}${canonicalHead(record.id)}
 ---
 
 <em>Specification</em>
@@ -294,7 +310,7 @@ ${fieldTable(rows)}
     const name = topic.name || record.title;
     return `---
 title: ${yamlString(name)}
-${canonicalHead(record.id)}
+${externalIdLine}${canonicalHead(record.id)}
 ---
 
 <em>Person</em>
@@ -323,7 +339,7 @@ ${bulletList(implementationItems(implementationsByPerson.get(topic.id), recordBy
   );
   return `---
 title: ${yamlString(record.title)}
-${canonicalHead(record.id)}
+${externalIdLine}${canonicalHead(record.id)}
 ---
 
 <em>Software</em>
@@ -356,12 +372,18 @@ for (const record of records) {
   writeFileSync(join(DOCS, `${slugOf(record)}.md`), recordPage(record, topicOf(record), byId, recordByTopic));
 }
 
-// Topic IDs (persons, implementations, specifications) 303-redirect to the
-// catalog record whose primaryTopic is that topic.
+const canonicalBase = data.base_iri || 'https://w3id.org/lws/';
+const canonicalPrefix = canonicalBase.endsWith('/') ? canonicalBase : `${canonicalBase}/`;
+
+// Only topic IDs in the local w3id.org/lws namespace 303-redirect to their
+// catalog record. External IDs (TR shortlinks, Wikidata IDs, independent
+// person URLs) are not redirected by the Worker.
 const redirects = {};
 for (const record of records) {
   const topicId = typeof record.primaryTopic === 'string' ? record.primaryTopic : record.primaryTopic?.id;
-  if (topicId && topicId !== record.id) redirects[slugOf(topicId)] = slugOf(record);
+  if (topicId && topicId !== record.id && topicId.startsWith(canonicalPrefix)) {
+    redirects[slugOf(topicId)] = slugOf(record);
+  }
 }
 writeFileSync(
   resolve(REPO, 'worker/redirects.js'),
@@ -369,8 +391,8 @@ writeFileSync(
 );
 
 const title = data.title || 'Catalog';
+const subtitle = data.subtitle || '';
 const description = data.description || '';
-const canonicalBase = data.base_iri || 'https://w3id.org/lws/';
 const tableRows = implementations
   .map((implementation) => {
     const record = recordByTopic.get(implementation.id);
@@ -406,18 +428,29 @@ const specificationRows = specifications
   })
   .join('\n');
 
+const personRows = persons
+  .map((person) => {
+    const record = recordByTopic.get(person.id);
+    const name = record
+      ? link(person.name, `/${slugOf(record)}`)
+      : cell(person.name);
+    const profiles = profileItems(person).join(' · ') || '—';
+    return `| ${name} | ${profiles} |`;
+  })
+  .join('\n');
+
 const indexPage = `---
 title: ${yamlString(title)}
 description: ${yamlString(description)}
 ${canonicalHead(canonicalBase.endsWith('/') ? canonicalBase : `${canonicalBase}/`)}
 template: splash
 hero:
-  tagline: ${yamlString(description)}
+  tagline: ${yamlString(subtitle)}
 ---
 
-${description}
-
 ## Software
+
+${description}
 
 | Name | Repository | Language | License | Client | Server |
 | --- | --- | --- | --- | --- | --- |
@@ -425,17 +458,23 @@ ${tableRows}
 
 ● Applicable · ◐ Partially Applicable · ○ Not Applicable
 
+## Specifications
+
+| Specification | Description |
+| --- | --- |
+${specificationRows}
+
 ## Programming Languages
 
 | Language | Description |
 | --- | --- |
 ${languageRows}
 
-## Specifications
+## People
 
-| Specification | Description |
+| Person | Profiles |
 | --- | --- |
-${specificationRows}
+${personRows}
 
 Machine-readable representations are available through content negotiation on this page (\`Accept: application/ld+json\` or \`Accept: text/turtle\`).
 `;

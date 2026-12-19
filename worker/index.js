@@ -8,8 +8,8 @@
 //   /<record-slug>             -> /rdf/<record-slug>.{jsonld,ttl}
 // The /rdf/ assets are not public routes; direct requests return 404.
 // Canonical URLs are https://w3id.org/lws/<record-uuid>, 303-redirected here by
-// w3id. Topic IDs (implementations, specifications, languages, persons)
-// 303-redirect to their catalog record (worker/redirects.js).
+// w3id. Only local https://w3id.org/lws/ topic IDs 303-redirect to their
+// catalog record (worker/redirects.js).
 import topicRedirects from './redirects.js';
 
 const RDF_TYPES = {

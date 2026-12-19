@@ -46,8 +46,8 @@ npm run preview    # static preview; the Worker only runs on Cloudflare
 
 `scripts/sync.mjs` parses `catalog.yaml` with `yaml`, expands it with the
 custom context using `jsonld`, writes Turtle with `n3`, and generates the
-Starlight page at `/` listing software, specifications, and languages from the
-same data.
+Starlight page at `/` listing software, specifications, programming languages,
+and people from the same data.
 
 ## Catalog model
 
@@ -140,18 +140,16 @@ include specification TR shortnames such as `/lws10-core`.
 
 | Resource | `Accept: text/html` | `Accept: application/ld+json` | `Accept: text/turtle` |
 |---|---|---|---|
-| `/` | software, specifications, and languages lists (no people) | catalog graph as JSON-LD | catalog graph as Turtle |
+| `/` | software, specifications, programming languages, and people lists | catalog graph as JSON-LD | catalog graph as Turtle |
 | `/<record-uuid>` | catalog record page | catalog record as JSON-LD | catalog record as Turtle |
 | `/<topic-slug>` | `303` to its catalog record | `303` to its catalog record | `303` to its catalog record |
 
 Every catalog record has an HTML page and RDF representations on the same URL.
-Topic IDs (software, specifications, languages, and persons) have no own
-representation: a request to a topic slug `/<topic-slug>` 303-redirects to the
-catalog record whose `primaryTopic` is that topic. A specification's topic
-slug is its TR shortname (for example `/lws10-core`) when it has a TR URL, or
-its UUID otherwise. A language's topic slug is its Wikidata QID (for example
-`/Q251`). The mapping is generated from `catalog.yaml` into
-`worker/redirects.js`.
+Only topic IDs in the local `https://w3id.org/lws/` namespace have redirects:
+a request to `/<topic-uuid>` 303-redirects to the catalog record whose
+`primaryTopic` is that topic. External IDs (W3C TR shortlinks, Wikidata
+language IDs, and independent person URLs) are not redirected by the Worker.
+The mapping is generated from `catalog.yaml` into `worker/redirects.js`.
 
 All responses on those URLs carry `Vary: Accept` and a `Link` header with the
 canonical `https://w3id.org/lws/...` URL. Requests with an unsupported explicit
@@ -213,13 +211,14 @@ Edit `catalog.yaml` and rebuild. `records` reference specifications,
 languages, software, or persons via `primaryTopic`; software entries reference
 languages via `language` and people via `contact`; `client`/`server`
 values are `applicable` (●), `partial` (◐), or `not_applicable` (○). The HTML
-page at `/` lists software, specifications, and programming languages
-(not people). Every catalog record has an HTML page and negotiated RDF representations at
+page at `/` lists software, specifications, programming languages, and people. Every catalog record has an HTML page and negotiated RDF representations at
 `/<record-uuid>`; implementation, specification, language, and person IDs
 303-redirect to their catalog record.
 
 Every record page shows a type paragraph under the title (`Person`, `Software`,
-`Programming Language`, or `Specification`). Related records are linked on HTML
+`Programming Language`, or `Specification`). When the topic has an external ID
+(TR shortlink, Wikidata entity, or independent person URL), the title also
+links to it with an open-in-new-tab icon. Related records are linked on HTML
 pages: a programming language page lists the software that uses it, and a
 person page has the name as its main header with profiles and software as
 unordered lists.
