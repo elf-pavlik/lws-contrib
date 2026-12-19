@@ -222,3 +222,7 @@ page at `/` lists implementations, specifications, and programming languages
 `/<record-uuid>`, `/rdf/<record-uuid>.jsonld` and `/rdf/<record-uuid>.ttl`;
 implementation, specification, language, and person IDs 303-redirect to their
 catalog record.
+
+Related records are linked on HTML pages: a programming language page lists the
+implementations that use it, and a person page lists the implementations whose
+`contact` references that person.

@@ -139,6 +139,32 @@ const recordByTopic = new Map(
   records.map((record) => [typeof record.primaryTopic === 'string' ? record.primaryTopic : record.primaryTopic?.id, record]),
 );
 
+const addToIndex = (index, key, value) => {
+  if (!key) return;
+  const list = index.get(key) ?? [];
+  list.push(value);
+  index.set(key, list);
+};
+
+const implementationsByLanguage = new Map();
+const implementationsByPerson = new Map();
+for (const implementation of implementations) {
+  for (const language of asList(implementation.language)) {
+    addToIndex(
+      implementationsByLanguage,
+      typeof language === 'string' ? language : language?.id,
+      implementation,
+    );
+  }
+  for (const contact of asList(implementation.contact)) {
+    addToIndex(
+      implementationsByPerson,
+      typeof contact === 'string' ? contact : contact?.id,
+      implementation,
+    );
+  }
+}
+
 const graphDocument = { '@context': context, '@graph': allNodes };
 
 // A record representation carries the record plus the nodes it references.
@@ -175,6 +201,18 @@ function profilesList(person) {
     .join(', ') || '—';
 }
 
+function implementationLinks(list, recordByTopic) {
+  if (!list?.length) return '—';
+  return list
+    .map((implementation) => {
+      const record = recordByTopic.get(implementation.id);
+      return record
+        ? link(implementation.title, `/${slugOf(record)}`)
+        : cell(implementation.title);
+    })
+    .join(', ');
+}
+
 function recordPage(record, topic, byId, recordByTopic) {
   const slug = slugOf(record);
   if (hasType(topic, 'ProgrammingLanguage')) {
@@ -187,6 +225,10 @@ function recordPage(record, topic, byId, recordByTopic) {
     if (topic.instanceOf) {
       rows.push(['Instance of', link('programming language (Q9143)', topic.instanceOf)]);
     }
+    rows.push([
+      'Implementations',
+      implementationLinks(implementationsByLanguage.get(topic.id), recordByTopic),
+    ]);
     if (record.listingDate) rows.push(['Listed', cell(record.listingDate)]);
     return `---
 title: ${yamlString(record.title)}
@@ -227,6 +269,10 @@ ${rdfLinks(slug)}
     const rows = [
       ['Name', cell(topic.name || record.title)],
       ['Profiles', profilesList(topic)],
+      [
+        'Implementations',
+        implementationLinks(implementationsByPerson.get(topic.id), recordByTopic),
+      ],
     ];
     if (record.listingDate) rows.push(['Listed', cell(record.listingDate)]);
     return `---
