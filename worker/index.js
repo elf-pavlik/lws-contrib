@@ -2,13 +2,13 @@
 //
 // HTML comes from the Astro build, bound as the ASSETS static-assets binding
 // (see wrangler.toml, which sets run_worker_first = true so every request
-// reaches this script). HTML and RDF are negotiated for / and each /<uuid>:
+// reaches this script). HTML and RDF are negotiated for / and each record slug:
 //   /                          -> /rdf/graph.{jsonld,ttl}
-//   /<uuid>                    -> /rdf/<uuid>.{jsonld,ttl}
-// Canonical URLs are https://w3id.org/lws/<uuid>, 303-redirected here by w3id.
-// Topic IDs (persons, implementations) 303-redirect to their catalog record
-// (worker/redirects.js).
-import personRedirects from './redirects.js';
+//   /<record-slug>             -> /rdf/<record-slug>.{jsonld,ttl}
+// Canonical URLs are https://w3id.org/lws/<record-uuid>, 303-redirected here by
+// w3id. Topic IDs (implementations, specifications, persons) 303-redirect to
+// their catalog record (worker/redirects.js).
+import topicRedirects from './redirects.js';
 
 const RDF_TYPES = {
   jsonld: { ext: 'jsonld', contentType: 'application/ld+json; charset=utf-8' },
@@ -133,7 +133,7 @@ export default {
 
     const cleanPath = pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '');
     const slug = cleanPath.startsWith('/') ? cleanPath.slice(1) : cleanPath;
-    const recordSlug = personRedirects[slug];
+    const recordSlug = topicRedirects[slug];
     if (recordSlug) {
       return new Response(null, {
         status: 303,

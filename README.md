@@ -1,9 +1,9 @@
 # LWS Implementations
 
-A minimal Linked Web Storage implementations catalog:
+A minimal Linked Web Storage catalog of specifications and implementations:
 
 - **Data:** a single [`catalog.yaml`](./catalog.yaml) file with DCAT
-  `CatalogRecord` entries, implementations, and people.
+  `CatalogRecord` entries, specifications, implementations, and people.
 - **RDF:** parsed to JSON and combined with
   [`catalog.context.jsonld`](./catalog.context.jsonld); served as JSON-LD and
   Turtle through content negotiation.
@@ -11,13 +11,14 @@ A minimal Linked Web Storage implementations catalog:
   generated from the same catalog data.
 - **Hosting:** Cloudflare Workers with static assets (`worker/index.js`,
   deployed at `https://w3id.lws-contrib.workers.dev/`).
-- **Canonical URLs:** `https://w3id.org/lws/<uuid>` (303 redirecting to the
-  Worker's flat `/<uuid>` routes).
+- **Canonical URLs:** catalog records use `https://w3id.org/lws/<uuid>` (303
+  redirecting to the Worker's flat `/<uuid>` routes); specifications use their
+  W3C TR URL when published, otherwise a `https://w3id.org/lws/<uuid>` ID.
 
 ## Layout
 
 ```
-catalog.yaml               all catalog data (records, implementations, persons)
+catalog.yaml               all catalog data (records, specifications, implementations, persons)
 catalog.context.jsonld     custom JSON-LD context
 site/                      Astro Starlight site
   scripts/sync.mjs         parses YAML, builds RDF, generates the / page
@@ -46,8 +47,11 @@ Starlight page at `/` listing implementations from the same data.
 
 ## Catalog model
 
-`catalog.yaml` has three top-level lists: `records`, `implementations`, and
-`persons`. All entities use `https://w3id.org/lws/<uuid>` identifiers.
+`catalog.yaml` has four top-level lists: `records`, `specifications`,
+`implementations`, and `persons`. Catalog records, implementations, and persons
+use `https://w3id.org/lws/<uuid>` identifiers. Specifications with a W3C TR URL
+use that TR shortlink as their identifier; drafts without a TR URL use a UUID
+under `https://w3id.org/lws/`.
 
 ```yaml
 records:
@@ -56,6 +60,21 @@ records:
     title: lws-server
     listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/3a13401c-63a8-4009-8874-854380f3c494
+
+  - id: https://w3id.org/lws/6579e486-bebd-41e8-abcf-2721921bd2d4
+    type: CatalogRecord
+    title: Linked Web Storage Protocol 1.0
+    listingDate: 2026-12-18
+    primaryTopic: https://www.w3.org/TR/lws10-core/
+
+specifications:
+  - id: https://www.w3.org/TR/lws10-core/
+    type: Specification
+    title: Linked Web Storage Protocol 1.0
+    description: >-
+      The Linked Web Storage Protocol specification aims to provide applications
+      with secure and permissioned access to externally stored data in an
+      interoperable way.
 
 implementations:
   - id: https://w3id.org/lws/3a13401c-63a8-4009-8874-854380f3c494
@@ -81,7 +100,8 @@ persons:
 The custom context maps:
 
 - `CatalogRecord` → `dcat:CatalogRecord`, `primaryTopic` → `foaf:primaryTopic`
-- `listingDate` → `dcterms:issued` (typed `xsd:date`)
+- `listingDate` → `dcterms:issued` (typed `xsd:date`), `editorDraft` → `schema:url`
+- `Specification` → `dcterms:Standard`
 - `Implementation` → `schema:SoftwareSourceCode`, `repository` →
   `schema:codeRepository`, `language` → `schema:programmingLanguage`
 - `contact` → `schema:maintainer`, `client`/`server` → `lws:client`/`lws:server`
@@ -96,19 +116,22 @@ built site. Generated JSON-LD documents embed the context inline.
 
 `worker/index.js` runs as a Cloudflare Worker with the built Astro files
 bound as `ASSETS`. `wrangler.toml` sets `run_worker_first = true` so every
-request enters the Worker. Routes are flat UUID segments.
+request enters the Worker. Record routes are flat UUID segments; topic slugs
+include specification TR shortnames such as `/lws10-core`.
 
 | Resource | HTML | `Accept: application/ld+json` | `Accept: text/turtle` |
 |---|---|---|---|
-| `/` | implementations list (no people) | `/rdf/graph.jsonld` | `/rdf/graph.ttl` |
+| `/` | implementations and specifications lists (no people) | `/rdf/graph.jsonld` | `/rdf/graph.ttl` |
 | `/<record-uuid>` | catalog record page | `/rdf/<record-uuid>.jsonld` | `/rdf/<record-uuid>.ttl` |
-| `/<topic-uuid>` | `303` to its catalog record | `303` to its catalog record | `303` to its catalog record |
+| `/<topic-slug>` | `303` to its catalog record | `303` to its catalog record | `303` to its catalog record |
 
 Every catalog record has an HTML page and RDF document. Topic IDs
-(implementations and persons) have no own representation: a request to a
-topic ID `/<topic-uuid>` 303-redirects to the catalog record whose
-`primaryTopic` is that topic. The mapping is generated from `catalog.yaml`
-into `worker/redirects.js`.
+(implementations, specifications, and persons) have no own representation: a
+request to a topic slug `/<topic-slug>` 303-redirects to the catalog record
+whose `primaryTopic` is that topic. A specification's topic slug is its TR
+shortname (for example `/lws10-core`) when it has a TR URL, or its UUID
+otherwise. The mapping is generated from `catalog.yaml` into
+`worker/redirects.js`.
 
 All responses on those URLs carry `Vary: Accept` and `Link` headers with the
 alternate representations and the canonical `https://w3id.org/lws/...` URL.
@@ -158,17 +181,18 @@ Cloudflare builds on every push to the production branch.
 
 If you change the canonical namespace, update:
 
-- `base_iri` and record/implementation/person IDs in `catalog.yaml`
+- `base_iri` and record/implementation/person/specification IDs in `catalog.yaml`
 - `site` in `site/astro.config.mjs`
 - `site/scripts/sync.mjs` and `worker/index.js` canonical URLs
 - `name` in `wrangler.toml` if the Worker name changes
 
 ## Updating the catalog
 
-Edit `catalog.yaml` and rebuild. `records` reference implementations or
-persons via `primaryTopic`; implementations reference people via `contact`;
-`client`/`server` values are `applicable` (●), `partial` (◐), or
-`not_applicable` (○). The HTML page at `/` lists implementations (not people).
-Every catalog record has an HTML page and RDF at `/<record-uuid>`,
-`/rdf/<record-uuid>.jsonld` and `/rdf/<record-uuid>.ttl`; implementation and
-person IDs 303-redirect to their catalog record.
+Edit `catalog.yaml` and rebuild. `records` reference specifications,
+implementations, or persons via `primaryTopic`; implementations reference
+people via `contact`; `client`/`server` values are `applicable` (●), `partial`
+(◐), or `not_applicable` (○). The HTML page at `/` lists implementations and
+specifications (not people). Every catalog record has an HTML page and RDF at
+`/<record-uuid>`, `/rdf/<record-uuid>.jsonld` and `/rdf/<record-uuid>.ttl`;
+implementation, specification, and person IDs 303-redirect to their catalog
+record.

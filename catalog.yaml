@@ -87,6 +87,162 @@ records:
     listingDate: 2026-12-18
     primaryTopic: https://w3id.org/lws/c35706b8-089c-4b5c-9c47-d77bb60a9b61
 
+  - id: https://w3id.org/lws/6579e486-bebd-41e8-abcf-2721921bd2d4
+    type: CatalogRecord
+    title: Linked Web Storage Protocol 1.0
+    listingDate: 2026-12-18
+    primaryTopic: https://www.w3.org/TR/lws10-core/
+
+  - id: https://w3id.org/lws/2a4bef1f-de05-45b6-aef6-9e51f89f3488
+    type: CatalogRecord
+    title: Linked Web Storage Vocabulary
+    listingDate: 2026-12-18
+    primaryTopic: https://www.w3.org/TR/lws10-vocab/
+
+  - id: https://w3id.org/lws/a5d4946b-3496-4257-9cfd-ea3001080f2b
+    type: CatalogRecord
+    title: Linked Web Storage OAuth Profile 1.0
+    listingDate: 2026-12-18
+    primaryTopic: https://w3id.org/lws/b93c06f9-3204-43d4-96ab-5fb07eecaac8
+
+  - id: https://w3id.org/lws/bb40d801-ee99-41cd-9aaa-bb3377f5df8c
+    type: CatalogRecord
+    title: Linked Web Storage Access Requests and Grants 1.0
+    listingDate: 2026-12-18
+    primaryTopic: https://w3id.org/lws/d6bfd314-9aa2-468b-a47d-093b9862775b
+
+  - id: https://w3id.org/lws/4408f923-73e3-42ea-8524-dc99cc242bd0
+    type: CatalogRecord
+    title: Linked Web Storage ODRL Access Profile 1.0
+    listingDate: 2026-12-18
+    primaryTopic: https://w3id.org/lws/8454c045-480b-49e7-a096-f1eadf62c148
+
+  - id: https://w3id.org/lws/44d04222-9195-48be-8a85-1da7a72b2048
+    type: CatalogRecord
+    title: "LWS 1.0 Authentication Suite: OpenID Connect"
+    listingDate: 2026-12-18
+    primaryTopic: https://www.w3.org/TR/lws10-authn-openid/
+
+  - id: https://w3id.org/lws/26064bc7-2adf-46fa-a51f-9d6c390b6051
+    type: CatalogRecord
+    title: "LWS 1.0 Authentication Suite: SAML 2.0"
+    listingDate: 2026-12-18
+    primaryTopic: https://www.w3.org/TR/lws10-authn-saml/
+
+  - id: https://w3id.org/lws/a5c1eee5-9120-49b7-856e-2711777b4d42
+    type: CatalogRecord
+    title: "LWS 1.0 Authentication Suite: Self-signed Identity using Controlled Identifiers"
+    listingDate: 2026-12-18
+    primaryTopic: https://www.w3.org/TR/lws10-authn-ssi-cid/
+
+  - id: https://w3id.org/lws/76be4fa8-8af0-451f-b8b1-d1dce36208dc
+    type: CatalogRecord
+    title: "LWS 1.0 Notification Suite: Webhooks"
+    listingDate: 2026-12-18
+    primaryTopic: https://w3id.org/lws/b7afcbee-64e1-4c44-90ab-d2b6b05377d2
+
+  - id: https://w3id.org/lws/629633dd-1a3b-4ef2-8685-4559a9e25589
+    type: CatalogRecord
+    title: LWS Search and Type Index Services
+    listingDate: 2026-12-18
+    primaryTopic: https://w3id.org/lws/84094b17-b4b7-4a26-b5c6-f303555ced36
+
+specifications:
+  - id: https://www.w3.org/TR/lws10-core/
+    type: Specification
+    title: Linked Web Storage Protocol 1.0
+    editorDraft: https://w3c.github.io/lws-protocol/lws10-core/
+    description: >-
+      The Linked Web Storage Protocol specification aims to provide applications
+      with secure and permissioned access to externally stored data in an
+      interoperable way.
+
+  - id: https://www.w3.org/TR/lws10-vocab/
+    type: Specification
+    title: Linked Web Storage Vocabulary
+    editorDraft: https://w3c.github.io/lws-protocol/lws10-vocab/
+    description: >-
+      This document describes the Linked Web Storage Vocabulary, i.e., the RDFS
+      vocabulary used by the Linked Web Storage Protocol.
+
+  - id: https://w3id.org/lws/b93c06f9-3204-43d4-96ab-5fb07eecaac8
+    type: Specification
+    title: Linked Web Storage OAuth Profile 1.0
+    editorDraft: https://w3c.github.io/lws-protocol/lws10-oauth/
+    description: >-
+      This document defines an OAuth profile for the Linked Web Storage (LWS)
+      protocol. It describes how agents are authenticated, how a client discovers
+      an authorization server and obtains an access token for a protected
+      resource, and how a resource server validates that access token.
+
+  - id: https://w3id.org/lws/d6bfd314-9aa2-468b-a47d-093b9862775b
+    type: Specification
+    title: Linked Web Storage Access Requests and Grants 1.0
+    editorDraft: https://w3c.github.io/lws-protocol/lws10-access/
+    description: >-
+      This document defines a mechanism for the Linked Web Storage (LWS)
+      protocol by which an agent can request access to resources in a storage
+      and a storage controller can grant access with defined constraints.
+
+  - id: https://w3id.org/lws/8454c045-480b-49e7-a096-f1eadf62c148
+    type: Specification
+    title: Linked Web Storage ODRL Access Profile 1.0
+    editorDraft: https://w3c.github.io/lws-protocol/lws10-odrl-profile/
+    description: >-
+      This document defines an access profile for Linked Web Storage (LWS)
+      access requests and access grants, based on the ODRL Information Model and
+      ODRL Vocabulary.
+
+  - id: https://www.w3.org/TR/lws10-authn-openid/
+    type: Specification
+    title: "LWS 1.0 Authentication Suite: OpenID Connect"
+    editorDraft: https://w3c.github.io/lws-protocol/lws10-authn-openid/
+    description: >-
+      This document defines an OpenID Connect-based authentication suite for the
+      Linked Web Storage (LWS) protocol, enabling LWS applications to integrate
+      with OpenID providers.
+
+  - id: https://www.w3.org/TR/lws10-authn-saml/
+    type: Specification
+    title: "LWS 1.0 Authentication Suite: SAML 2.0"
+    editorDraft: https://w3c.github.io/lws-protocol/lws10-authn-saml/
+    description: >-
+      This document defines a SAML-based authentication suite for the Linked Web
+      Storage (LWS) protocol, enabling LWS applications to integrate with SAML
+      2.0 identity providers.
+
+  - id: https://www.w3.org/TR/lws10-authn-ssi-cid/
+    type: Specification
+    title: "LWS 1.0 Authentication Suite: Self-signed Identity using Controlled Identifiers"
+    editorDraft: https://w3c.github.io/lws-protocol/lws10-authn-ssi-cid/
+    description: >-
+      This document defines an authentication suite for the Linked Web Storage
+      (LWS) protocol, enabling clients that are able to sign their own identity
+      tokens to integrate with LWS.
+
+  - id: https://w3id.org/lws/b7afcbee-64e1-4c44-90ab-d2b6b05377d2
+    type: Specification
+    title: "LWS 1.0 Notification Suite: Webhooks"
+    editorDraft: https://w3c.github.io/lws-protocol/lws10-notifications-webhook/
+    description: >-
+      This document defines a Webhook-based notification suite for the Linked
+      Web Storage (LWS) protocol, enabling LWS servers to deliver resource
+      change notifications to registered endpoints via HTTP POST.
+
+  - id: https://w3id.org/lws/84094b17-b4b7-4a26-b5c6-f303555ced36
+    type: Specification
+    title: LWS Search and Type Index Services
+    editorDraft: https://w3c.github.io/lws-protocol/lws10-index/
+    description: >-
+      This document extends the Linked Web Storage (LWS) protocol with
+      server-managed services for type-based discovery: a Type Index Service
+      that enumerates the distinct resource types present within a storage, and
+      a Type Search Service that returns the resources matching a type filter.
+      The specification defines how servers derive types, the query model and
+      its error handling, and the authorization requirements that keep
+      responses client-specific. Both services are discoverable via the storage
+      description resource.
+
 implementations:
   - id: https://w3id.org/lws/3a13401c-63a8-4009-8874-854380f3c494
     type: Implementation

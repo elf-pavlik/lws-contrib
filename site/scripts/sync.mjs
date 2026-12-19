@@ -1,8 +1,9 @@
 // Build the RDF representations and Starlight pages from catalog.yaml.
 //
 // catalog.yaml is parsed to JSON-LD using catalog.context.jsonld. The Starlight
-// page at / lists implementations; catalog records and implementations get
-// pages at /<uuid>, while person IDs 303-redirect to their catalog record.
+// page at / lists implementations and specifications; catalog records get pages
+// at /<slug>, while topic IDs (implementations, specifications, persons)
+// 303-redirect to their catalog record.
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,7 +44,8 @@ const asList = (value) => {
 const cell = (value) => String(value ?? '—').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
 const link = (label, href) => `[${cell(label)}](${href})`;
 const yamlString = (value) => JSON.stringify(String(value).replace(/\s+/g, ' ').trim());
-const slugOf = (node) => node.id.split('/').pop();
+const slugOf = (node) =>
+  String(typeof node === 'string' ? node : node.id).replace(/\/+$/, '').split('/').pop();
 
 function canonicalHead(canonicalUrl) {
   return `head:
@@ -157,6 +159,31 @@ function profilesList(person) {
 
 function recordPage(record, topic, byId, recordByTopic) {
   const slug = slugOf(record);
+  if (topic?.type === 'Specification') {
+    const localPrefix = data.base_iri || 'https://w3id.org/lws/';
+    const specTitle = topic.title || record.title;
+    const specHref =
+      topic.id && !String(topic.id).startsWith(localPrefix) ? topic.id : null;
+    const rows = [
+      ['Specification', specHref ? link(specTitle, specHref) : cell(specTitle)],
+    ];
+    if (topic.editorDraft) {
+      rows.push(["Editor's Draft", link(topic.editorDraft, topic.editorDraft)]);
+    }
+    if (topic.description || record.description) {
+      rows.push(['Description', cell(record.description || topic.description)]);
+    }
+    if (record.listingDate) rows.push(['Listed', cell(record.listingDate)]);
+    return `---
+title: ${yamlString(record.title)}
+${canonicalHead(record.id)}
+---
+
+${fieldTable(rows)}
+
+${rdfLinks(slug)}
+`;
+  }
   if (topic?.type === 'Person') {
     const rows = [
       ['Name', cell(topic.name || record.title)],
@@ -226,12 +253,12 @@ for (const record of records) {
   writeFileSync(join(DOCS, `${slugOf(record)}.md`), recordPage(record, topicOf(record), byId, recordByTopic));
 }
 
-// Topic IDs (persons, implementations) 303-redirect to the catalog record
-// whose primaryTopic is that topic.
+// Topic IDs (persons, implementations, specifications) 303-redirect to the
+// catalog record whose primaryTopic is that topic.
 const redirects = {};
 for (const record of records) {
   const topicId = typeof record.primaryTopic === 'string' ? record.primaryTopic : record.primaryTopic?.id;
-  if (topicId && topicId !== record.id) redirects[topicId.split('/').pop()] = slugOf(record);
+  if (topicId && topicId !== record.id) redirects[slugOf(topicId)] = slugOf(record);
 }
 writeFileSync(
   resolve(REPO, 'worker/redirects.js'),
@@ -256,6 +283,16 @@ const tableRows = implementations
   })
   .join('\n');
 
+const specificationRows = specifications
+  .map((specification) => {
+    const record = recordByTopic.get(specification.id);
+    const name = record
+      ? link(specification.title, `/${slugOf(record)}`)
+      : cell(specification.title);
+    return `| ${name} | ${cell(specification.description || '—')} |`;
+  })
+  .join('\n');
+
 const indexPage = `---
 title: ${yamlString(title)}
 description: ${yamlString(description)}
@@ -267,14 +304,22 @@ hero:
 
 ${description}
 
+## Implementations
+
 | Name | Repository | Language | License | Client | Server |
 | --- | --- | --- | --- | --- | --- |
 ${tableRows}
 
 ● Applicable · ◐ Partially Applicable · ○ Not Applicable
 
+## Specifications
+
+| Specification | Description |
+| --- | --- |
+${specificationRows}
+
 Machine-readable representations: ${link('JSON-LD', '/rdf/graph.jsonld')} · ${link('Turtle', '/rdf/graph.ttl')}. Both are also available through content negotiation on this page (\`Accept: application/ld+json\` or \`Accept: text/turtle\`).
 `;
 writeFileSync(join(DOCS, 'index.md'), indexPage);
 
-console.log(`sync: ${implementations.length} implementations, ${records.length} records, ${persons.length} persons → RDF + HTML pages`);
+console.log(`sync: ${implementations.length} implementations, ${specifications.length} specifications, ${records.length} records, ${persons.length} persons → RDF + HTML pages`);

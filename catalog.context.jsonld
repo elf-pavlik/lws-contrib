@@ -30,6 +30,10 @@
       "@id": "schema:codeRepository",
       "@type": "@id"
     },
+    "editorDraft": {
+      "@id": "schema:url",
+      "@type": "@id"
+    },
     "language": "schema:programmingLanguage",
     "contact": {
       "@id": "schema:maintainer",
